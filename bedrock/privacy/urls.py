@@ -132,4 +132,9 @@ urlpatterns = (
         "privacy/firefox-update-dec2025.html",
         active_locales=["en-US", "cs", "de", "es-ES", "fr", "hu", "id", "it", "ja", "nl", "pl", "pt-BR", "ru", "zh-CN"],
     ),
+    page(
+        "firefox/update/dec2026/",
+        "privacy/firefox-update-dec2026.html",
+        active_locales=["en-US", "cs", "de", "es-ES", "fr", "hu", "id", "it", "ja", "nl", "pl", "pt-BR", "ru", "zh-CN"],
+    ),
 )

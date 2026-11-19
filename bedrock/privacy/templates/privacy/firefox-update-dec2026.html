@@ -1,0 +1,75 @@
+{#
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#}
+
+{% extends "privacy/base-protocol.html" %}
+
+{% block page_title %}Firefox Privacy Notice Update Dec 2026{% endblock %}
+{% block page_desc %}{{ description | safe }}{% endblock %}
+
+{% block body_id %}privacy-firefox-update-dec2026{% endblock %}
+{% block body_class %}mzp-t-mozilla{% endblock %}
+
+{% block sidemenu %}
+{% endblock %}
+
+{% set description = 'We’ve updated the <a href="/privacy/firefox/next">Firefox Privacy Notice</a> effective January 1, 2027 to reflect recent product and legal changes.' %}
+{% set list_title = 'Here’s what’s new:' %}
+{% set list_item_one = 'We updated the section that describes how we <i>provide you with Firefox VPN</i> to explain how to activate Firefox VPN on mobile devices, with or without a Mozilla account.' %}
+{% set list_item_two = 'We updated the section that describes how we <i>provide and improve search functionality and suggestions</i> to clarify how Firefox and Mozilla provide you with suggestions.' %}
+{% set list_item_three = 'We’ve also updated that section to describe our new optional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Quick Answers</a> feature, which uses AI to answer your voice-activated search queries on Firefox mobile.' %}
+{% set list_item_four = 'We updated the section that describes how we <i>serve relevant content and advertising on Firefox New Tab</i> to provide more information about widgets available on New Tab and how we select relevant content, like shortcuts, for you.' %}
+{% set list_item_five = 'We added details on our use of <a href="https://support.mozilla.org/kb/firefox-referrals">referral codes</a> to attribute Firefox installations from individual sharing links. These codes are strictly used for crediting installs and never for advertising or other purposes.' %}
+{% set list_item_six = 'We reorganized the section about <i>Your Rights and Choices</i> to hopefully make it easier to understand. For users in the UK, we also added more information about your data protection rights and how to exercise them.' %}
+{% set list_item_seven = 'We updated the lawful bases table to reflect these changes to how we process your data.' %}
+{% set list_item_eight = 'We updated our list of the service providers and partners that Mozilla works with to provide Firefox and related services to you.' %}
+{% set list_item_nine = 'We also made minor stylistic changes throughout the notice to improve readability.' %}
+{% set main_cta = 'If you have any questions about these updates or our privacy practices, feel free to contact us at any time at <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+
+{% block article %}
+  <div itemprop="articleBody" class="mzp-c-article">
+    <p>
+      {{ description | safe }}
+    </p>
+    <p>
+      {{ list_title }}
+    </p>
+
+    <ul class="mzp-u-list-styled">
+      <li>
+        {{ list_item_one | safe }}
+      </li>
+      <li>
+        {{ list_item_two | safe }}
+      </li>
+      <li>
+        {{ list_item_three | safe }}
+      </li>
+      <li>
+        {{ list_item_four | safe }}
+      </li>
+      <li>
+        {{ list_item_five | safe }}
+      </li>
+      <li>
+        {{ list_item_six | safe }}
+      </li>
+      <li>
+        {{ list_item_seven }}
+      </li>
+      <li>
+        {{ list_item_eight }}
+      </li>
+      <li>
+        {{ list_item_nine }}
+      </li>
+    </ul>
+
+    <p>
+      {{ main_cta | safe }}
+    </p>
+
+  </div>
+{% endblock %}
