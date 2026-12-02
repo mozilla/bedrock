@@ -258,7 +258,7 @@ EXPECTED_REDIRECT_QS = "?redirect_source=mozilla-org"
         ),
         (
             "/en-US/firefox/enterprise/",
-            f"{settings.FXC_BASE_URL}/en-US/browsers/enterprise/{EXPECTED_REDIRECT_QS}",
+            f"{settings.FXC_BASE_URL}/en-US/enterprise/{EXPECTED_REDIRECT_QS}",
             301,
             False,
         ),
@@ -842,7 +842,7 @@ def test_releasenotes_redirect_view(path, expected):
         # path transformations defined in redirect patterns are applied correctly
         ("/en-US/firefox/features/", "/en-US/features/?redirect_source=mozilla-org"),
         ("/en-US/firefox/channel/desktop/", "/en-US/channel/desktop/?redirect_source=mozilla-org"),
-        ("/en-US/firefox/enterprise/", "/en-US/browsers/enterprise/?redirect_source=mozilla-org"),
+        ("/en-US/firefox/enterprise/", "/en-US/enterprise/?redirect_source=mozilla-org"),
     ),
 )
 def test_fxc_redirect_view_delegates_to_resolver(path, expected):
