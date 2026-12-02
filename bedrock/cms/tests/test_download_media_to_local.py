@@ -25,6 +25,14 @@ def media_root(settings, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def sqlite_engine():
+    # The command refuses to run unless the configured DB engine is sqlite, which
+    # is not the case when the suite runs against PostgreSQL (see `[ci:postgres]`).
+    with patch.dict(settings.DATABASES["default"], {"ENGINE": "django.db.backends.sqlite3"}):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def pre_generate_renditions():
     with patch.object(BedrockImage, "_pre_generate_expected_renditions", autospec=True) as pre_generate_mock:
         yield pre_generate_mock
