@@ -473,6 +473,7 @@ SUPPORTED_NONLOCALES = [
     "credits",
     "robots.txt",
     ".well-known",
+    "mozilla-email-encryption-key.asc",
     "telemetry",  # redirect only
     "webmaker",  # redirect only
     "healthz",  # Needed for k8s
@@ -1953,7 +1954,7 @@ VPN_PLAN_ID_MATRIX = {
                 "price": "22",
                 "total": "264",
                 "currency": "PLN",
-                "saving": 48,
+                "saving": 51,
                 "analytics": {
                     "brand": "vpn",
                     "plan": "vpn",

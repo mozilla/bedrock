@@ -98,6 +98,10 @@ $launchpad-logo-spacing: $launchpad-logo-width + $launchpad-logo-padding;
         background-image: url('/media/img/logos/thunderbird/logo-thunderbird.svg');
     }
 
+    &.m24-t-product-firefox-enterprise::before {
+        background-image: url('/media/img/logos/firefox/firefox-enterprise-64.png');
+    }
+
     &.m24-t-product-relay::before {
         background-image: url('/media/protocol/img/logos/firefox/relay/logo.svg');
     }
