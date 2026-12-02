@@ -9,6 +9,17 @@ from django.db import migrations
 from bedrock.base.config_manager import config
 
 
+def _search_index_is_current(connection):
+    # Copying a page indexes it. On a fresh database this migration runs before
+    # wagtailsearch.0010 adds the columns the index needs, and depending on that migration
+    # would break databases that already applied this one.
+    table = "wagtailsearch_indexentry"
+    if table not in connection.introspection.table_names():
+        return False
+    with connection.cursor() as cursor:
+        return "title_text" in {c.name for c in connection.introspection.get_table_description(cursor, table)}
+
+
 def create_alias_locales(apps, schema_editor):
     # Skip in test environments — test fixtures create the locale records they need.
     if "pytest" in sys.modules or config("SQLITE_EXPORT_MODE", parser=bool, default="false"):
@@ -33,8 +44,13 @@ def create_alias_locales(apps, schema_editor):
         return
     wagtail_root = en_us_locale_root.get_parent()
 
+    can_copy_pages = _search_index_is_current(schema_editor.connection)
+
     for code in alias_locales:
         locale, _ = Locale.objects.get_or_create(language_code=code)
+
+        if not can_copy_pages:
+            continue
 
         if en_us_locale_root.get_translation_or_none(locale) is not None:
             continue
