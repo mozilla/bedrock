@@ -15,18 +15,255 @@
 {% block sidemenu %}
 {% endblock %}
 
-{% set description = 'We’ve updated the <a href="/privacy/firefox/next">Firefox Privacy Notice</a> effective January 1, 2027 to reflect recent product and legal changes.' %}
-{% set list_title = 'Here’s what’s new:' %}
-{% set list_item_one = 'We updated the section that describes how we <i>provide you with Firefox VPN</i> to explain how to activate Firefox VPN on mobile devices, with or without a Mozilla account.' %}
-{% set list_item_two = 'We updated the section that describes how we <i>provide and improve search functionality and suggestions</i> to clarify how Firefox and Mozilla provide you with suggestions.' %}
-{% set list_item_three = 'We’ve also updated that section to describe our new optional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Quick Answers</a> feature, which uses AI to answer your voice-activated search queries on Firefox mobile.' %}
-{% set list_item_four = 'We updated the section that describes how we <i>serve relevant content and advertising on Firefox New Tab</i> to provide more information about widgets available on New Tab and how we select relevant content, like shortcuts, for you.' %}
-{% set list_item_five = 'We added details on our use of <a href="https://support.mozilla.org/kb/firefox-referrals">referral codes</a> to attribute Firefox installations from individual sharing links. These codes are strictly used for crediting installs and never for advertising or other purposes.' %}
-{% set list_item_six = 'We reorganized the section about <i>Your Rights and Choices</i> to hopefully make it easier to understand. For users in the UK, we also added more information about your data protection rights and how to exercise them.' %}
-{% set list_item_seven = 'We updated the lawful bases table to reflect these changes to how we process your data.' %}
-{% set list_item_eight = 'We updated our list of the service providers and partners that Mozilla works with to provide Firefox and related services to you.' %}
-{% set list_item_nine = 'We also made minor stylistic changes throughout the notice to improve readability.' %}
-{% set main_cta = 'If you have any questions about these updates or our privacy practices, feel free to contact us at any time at <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% if LANG == 'ar' %}
+  {% set description = 'لقد حدّثنا <a href="/privacy/firefox/next">إشعار خصوصية Firefox</a> اعتبارًا من [1 يناير 2027] ليعكس التغييرات الأخيرة للمنتج والتغييرات القانونية.' %}
+  {% set list_title = 'إليك ما هو جديد:' %}
+  {% set list_item_one = 'حدّثنا القسم الذي يصف كيف نوفر لك Firefox VPN ليشرح كيفية تنشيط Firefox VPN على الأجهزة الجوالة، باستخدام حساب Mozilla أو بدونه.' %}
+  {% set list_item_two = 'حدّثنا القسم الذي يصف كيف نوفر وظيفة <i>البحث والاقتراحات ونحسنهما</i> ليوضح الكيفية التي يوفر لك بها Firefox وMozilla الاقتراحات.' %}
+  {% set list_item_three = 'حدّثنا أيضًا ذلك القسم ليصف ميزتنا الجديدة الاختيارية <a href="https://support.mozilla.org/kb/quick-answers-mobile">الإجابات السريعة</a> ، التي تستخدم الذكاء الاصطناعي للإجابة عن استعلامات بحثك المنشطة بالصوت على متصفح Firefox للأجهزة الجوالة.' %}
+  {% set list_item_four = 'حدّثنا القسم الذي يصف كيف نقدم محتوى <i> وإعلانات مناسبة في علامة التبويب الجديدة في Firefox</i> لنوفر معلومات أكثر عن عناصر واجهة المستخدم المتاحة في علامة التبويب الجديدة وكيف نختار لك المحتوى المناسب، مثل الاختصارات.' %}
+  {% set list_item_five = 'أضفنا تفاصيل عن استخدامنا <a href="https://support.mozilla.org/kb/firefox-referrals">لرموز الإحالة</a> لنسب عمليات تثبيت Firefox الرموز حصريًا لنسب عمليات التثبيت إلى أصحاب الإحالات، ولا تُستخدم أبدًا للإعلانات أو لأي أغراض أخرى.
+ إلى روابط المشاركة الفردية. تُستخدم هذه' %}
+  {% set list_item_six = 'أعدنا تنظيم قسم حقوقك واختياراتك على أمل أن يصبح فهمه أسهل. كما أضفنا للمستخدمين في المملكة المتحدة مزيدًا من المعلومات عن حقوقك في حماية بياناتك وكيفية ممارستها.' %}
+  {% set list_item_seven = 'حدّثنا جدول الأسس القانونية ليعكس هذه التغييرات في الكيفية التي نعالج بها بياناتك.' %}
+  {% set list_item_eight = 'حدّثنا قائمة مزودي خدماتنا وشركائنا الذين تعمل Mozilla معهم لتوفر لك متصفح Firefox والخدمات المرتبطة به.' %}
+  {% set list_item_nine = 'كما أجرينا تغييرات أسلوبية طفيفة في الإشعار بأكمله لتحسين سهولة القراءة.' %}
+  {% set main_cta = 'إذا كانت لديك أي أسئلة عن هذه التحديثات أو ممارسات خصوصيتنا، فلا تتردد في الاتصال بنا في أي وقت على عنوان البريد الإلكتروني <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'cs' %}
+  {% set description = 'Aktualizovali jsme <a href="/privacy/firefox/next">Prohlášení o ochraně osobních údajů Firefox</a> s účinností od [1. ledna 2027], abychom zohlednili nedávné změny produktů a právních předpisů.' %}
+  {% set list_title = 'Zde uvádíme přehled novinek:' %}
+  {% set list_item_one = 'Aktualizovali jsme část popisující, jak <i>vám poskytujeme Firefox VPN</i>, abychom vysvětlili, jak aktivovat Firefox VPN na mobilních zařízeních s účtem Mozilla nebo bez něj.' %}
+  {% set list_item_two = 'Aktualizovali jsme část popisující, jak <i>poskytujeme a zlepšujeme funkce vyhledávání a návrhů</i> , abychom vyjasnili, jak vám Firefox a Mozilla poskytují návrhy.' %}
+  {% set list_item_three = 'Tuto část jsme rovněž aktualizovali, abychom popsali naši novou volitelnou funkci <a href="https://support.mozilla.org/kb/quick-answers-mobile">Stručné odpovědi</a>, která pomocí umělé inteligence odpovídá na vaše hlasem zadané vyhledávací dotazy v mobilním Firefoxu.' %}
+  {% set list_item_four = 'Aktualizovali jsme část popisující, jak <i>nabízíme relevantní obsah a reklamu na novém panelu Firefoxu</i>, abychom poskytli podrobnější informace o widgetech dostupných na novém panelu a o tom, jak pro vás vybíráme relevantní obsah, například zkratky.' %}
+  {% set list_item_five = 'Doplnili jsme podrobnosti o tom, že <a href="https://support.mozilla.org/kb/firefox-referrals">kódy doporučení</a> používáme k přiřazování instalací Firefoxu k jednotlivým odkazům pro sdílení. Slouží výhradně k tomuto účelu, nikdy k reklamě ani ničemu jinému.' %}
+  {% set list_item_six = 'Změnili jsme uspořádání části Vaše <i>práva a volby</i> a doufáme, že je nyní srozumitelnější. Pro uživatele ve Spojeném království jsme rovněž doplnili podrobnější informace o jejich právech na ochranu osobních údajů a postupech pro jejich uplatnění.' %}
+  {% set list_item_seven = 'Aktualizovali jsme tabulku zákonných důvodů, aby odrážela tyto změny našeho zpracovávání vašich údajů.' %}
+  {% set list_item_eight = 'Aktualizovali jsme náš seznam poskytovatelů služeb a partnerů, s nimiž společnost Mozilla spolupracuje na poskytování Firefoxu a souvisejících služeb pro vás.' %}
+  {% set list_item_nine = 'V celém prohlášení jsme rovněž provedli drobné stylistické úpravy, abychom zlepšili jeho čitelnost.' %}
+  {% set main_cta = 'Máte-li jakékoliv otázky ohledně těchto aktualizací nebo našich postupů v oblasti ochrany osobních údajů, neváhejte se na nás kdykoliv obrátit na adrese <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'de' %}
+  {% set description = 'Wir haben den <a href="/privacy/firefox/next">Firefox-Datenschutzhinweis</a> mit Wirkung zum [1. Januar 2027] aktualisiert, um den jüngsten produktbezogenen und rechtlichen Änderungen Rechnung zu tragen.' %}
+  {% set list_title = 'Hier sind die Neuerungen:' %}
+  {% set list_item_one = 'Wir haben den Abschnitt, in dem beschrieben wird, <i>wie wir Ihnen Firefox VPN bereitstellen</i>, um Informationen zur Aktivierung von Firefox VPN auf Mobilgeräten mit oder ohne Mozilla-Konto erweitert.' %}
+  {% set list_item_two = 'Wir haben den Abschnitt aktualisiert, der beschreibt, wie wir <i>Suchfunktionen und Vorschläge bereitstellen und optimieren</i>, wie Firefox und Mozilla Ihnen Vorschläge unterbreiten.' %}
+  {% set list_item_three = 'Ferner haben wir diesen Abschnitt um eine Beschreibung unserer neuen optionalen Funktion <a href="https://support.mozilla.org/kb/quick-answers-mobile">Schnellantworten</a> ergänzt, die mithilfe von KI Ihre sprachgesteuerten Suchanfragen in Firefox für Mobilgeräte beantwortet.' %}
+  {% set list_item_four = 'Wir haben den Abschnitt aktualisiert, der beschreibt, wie wir <i>relevante Inhalte und Werbung auf der Firefox-Seite „Neuer Tab“ bereitstellen</i>, um Ihnen zusätzliche Informationen zu den auf der Seite „Neuer Tab“ verfügbaren Widgets sowie darüber zu geben, wie wir relevante Inhalte, wie z. B. Verknüpfungen, für Sie auswählen.' %}
+  {% set list_item_five = 'Wir haben Einzelheiten zu unserer Verwendung von <a href="https://support.mozilla.org/kb/firefox-referrals">Empfehlungscodes</a> hinzugefügt, mit denen wir Firefox-Installationen individuellen Einladungslinks zuordnen können. Diese Codes dienen ausschließlich der Anrechnung von Installationen und werden keinesfalls für Werbung oder sonstige Zwecke verwendet.' %}
+  {% set list_item_six = 'Wir haben den Abschnitt über <i>Ihre Rechte und Optionen</i> neu strukturiert, um ihn möglichst verständlich zu gestalten. Für Benutzer im Vereinigten Königreich haben wir außerdem weitere Informationen zu Ihren Datenschutzrechten und deren Ausübung hinzugefügt.' %}
+  {% set list_item_seven = 'Wir haben die Tabelle mit den Rechtsgrundlagen aktualisiert, um diesen Änderungen bei der Verarbeitung Ihrer Daten Rechnung zu tragen.' %}
+  {% set list_item_eight = 'Wir haben unsere Liste der Dienstleister und Partner aktualisiert, mit denen Mozilla kooperiert, um Ihnen Firefox und damit verbundene Dienste zur Verfügung zu stellen.' %}
+  {% set list_item_nine = 'Außerdem haben wir im gesamten Datenschutzhinweis geringfügige stilistische Anpassungen vorgenommen, um die Lesbarkeit zu verbessern.' %}
+  {% set main_cta = 'Sollten Sie Fragen zu diesen Änderungen oder unseren Datenschutzpraktiken haben, können Sie sich jederzeit unter <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a> an uns wenden.' %}
+{% elif LANG == 'el' %}
+  {% set description = 'Ενημερώσαμε τη <a href="/privacy/firefox/next">Δήλωση απορρήτου Firefox</a>, με ισχύ από την [1η Ιανουαρίου 2027], ώστε να αντικατοπτρίζει τις πρόσφατες αλλαγές στα προϊόντα και στο νομικό πλαίσιο.' %}
+  {% set list_title = 'Ορίστε τι νέο υπάρχει:' %}
+  {% set list_item_one = 'Ενημερώσαμε την ενότητα που περιγράφει τον τρόπο με τον οποίο <i>σας παρέχουμε το Firefox VPN</i>, ώστε να εξηγήσουμε πώς να ενεργοποιήσετε το Firefox VPN σε κινητές συσκευές, με ή χωρίς λογαριασμό Mozilla.' %}
+  {% set list_item_two = 'Ενημερώσαμε την ενότητα που περιγράφει τον τρόπο με τον οποίο <i>παρέχουμε και βελτιώνουμε τη λειτουργικότητα και τις προτάσεις αναζήτησης</i>, ώστε να διευκρινίσουμε τον τρόπο με τον οποίο ο Firefox και η Mozilla σας παρέχουν προτάσεις.' %}
+  {% set list_item_three = 'Επίσης, ενημερώσαμε αυτή την ενότητα για να περιγράψουμε τη νέα προαιρετική δυνατότητα <a href="https://support.mozilla.org/kb/quick-answers-mobile">Γρήγορες απαντήσεις</a>, η οποία χρησιμοποιεί τεχνητή νοημοσύνη για να απαντά στα ερωτήματα αναζήτησης που υποβάλλετε φωνητικά στον Firefox για κινητά.' %}
+  {% set list_item_four = 'Ενημερώσαμε την ενότητα που περιγράφει τον τρόπο με τον οποίο <i>προβάλλουμε σχετικό περιεχόμενο και διαφημίσεις στη Νέα καρτέλα του Firefox</i>, ώστε να παρέχουμε περισσότερες πληροφορίες σχετικά με τα γραφικά στοιχεία που είναι διαθέσιμα στη Νέα καρτέλα και τον τρόπο με τον οποίο επιλέγουμε σχετικό περιεχόμενο, όπως συντομεύσεις, για εσάς.' %}
+  {% set list_item_five = 'Προσθέσαμε λεπτομέρειες σχετικά με το πώς χρησιμοποιούμε τους <a href="https://support.mozilla.org/kb/firefox-referrals"> κωδικούς σύστασης</a>, για την απόδοση των εγκαταστάσεων του Firefox σε μεμονωμένους συνδέσμους κοινοποίησης. Αυτοί οι κωδικοί χρησιμοποιούνται αυστηρά για την απόδοση των εγκαταστάσεων στους αντίστοιχους συνδέσμους κοινοποίησης και ποτέ για διαφημιστικούς ή άλλους σκοπούς.' %}
+  {% set list_item_six = 'Αναδιαρθρώσαμε την ενότητα σχετικά με <i>τα δικαιώματα και τις επιλογές σας</i>, σε μια προσπάθεια να την κάνουμε πιο κατανοητή. Για τους χρήστες στο Ηνωμένο Βασίλειο, προσθέσαμε επίσης περισσότερες πληροφορίες σχετικά με τα δικαιώματά σας για την προστασία των δεδομένων και τον τρόπο άσκησής τους.' %}
+  {% set list_item_seven = 'Ενημερώσαμε τον πίνακα νόμιμων βάσεων, ώστε να αντικατοπτρίζει αυτές τις αλλαγές στον τρόπο με τον οποίο επεξεργαζόμαστε τα δεδομένα σας.' %}
+  {% set list_item_eight = 'Ενημερώσαμε τη λίστα μας με τους παρόχους υπηρεσιών και τους εταίρους με τους οποίους συνεργάζεται η Mozilla για να σας παρέχει τον Firefox και τις σχετικές υπηρεσίες.' %}
+  {% set list_item_nine = 'Επίσης, πραγματοποιήσαμε μικρές υφολογικές αλλαγές σε ολόκληρη τη δήλωση, για να βελτιώσουμε την αναγνωσιμότητα.' %}
+  {% set main_cta = 'Αν έχετε απορίες σχετικά με αυτές τις ενημερώσεις ή τις πρακτικές απορρήτου μας, μη διστάσετε να επικοινωνήσετε μαζί μας ανά πάσα στιγμή στη διεύθυνση <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'es-ES' %}
+  {% set description = 'Actualizamos el <a href="/privacy/firefox/next">Aviso de privacidad de Firefox</a> con vigencia a partir del [1 de enero de 2027] para reflejar los cambios recientes en el producto y en la legislación. ' %}
+  {% set list_title = 'Estas son las novedades:' %}
+  {% set list_item_one = 'Actualizamos la sección que describe de qué manera <i>le proporcionamos Firefox VPN</i> para explicar cómo activar Firefox VPN en dispositivos móviles, con una cuenta de Mozilla o sin ella.' %}
+  {% set list_item_two = 'Actualizamos la sección que describe de qué manera <i>proporcionamos y mejoramos las funciones de búsqueda y las sugerencias</i> para aclarar cómo Firefox y Mozilla le proporcionan sugerencias.' %}
+  {% set list_item_three = 'También actualizamos esa sección para describir nuestra nueva función opcional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Respuestas rápidas</a>, que usa IA para responder a sus búsquedas por voz en Firefox para móviles.' %}
+  {% set list_item_four = 'Actualizamos la sección que describe de qué manera <i>ofrecemos contenido relevante y publicidad en la página Nueva pestaña de Firefox</i>para proporcionar más información sobre los widgets disponibles en Nueva pestaña y sobre cómo seleccionamos para usted contenido relevante, como los accesos directos.' %}
+  {% set list_item_five = 'Añadimos información sobre el uso que hacemos de los <a href="https://support.mozilla.org/kb/firefox-referrals">códigos de recomendación</a>atribuir las instalaciones de Firefox a enlaces individuales para compartir. Estos códigos se utilizan exclusivamente para atribuir las instalaciones a los enlaces correspondientes y nunca con fines publicitarios ni de otro tipo.' %}
+  {% set list_item_six = 'Reorganizamos la sección sobre <i>Sus derechos y opciones</i> para que sea más fácilmente comprensible. Para los usuarios en el Reino Unido, también añadimos más información sobre sus derechos de protección de datos y cómo ejercerlos.' %}
+  {% set list_item_seven = 'Actualizamos la tabla de fundamentos legales para reflejar estos cambios en la forma en que procesamos sus datos.' %}
+  {% set list_item_eight = 'Actualizamos nuestra lista de proveedores de servicios y socios con los que Mozilla trabaja para proporcionarle Firefox y servicios relacionados.' %}
+  {% set list_item_nine = También hicimos pequeños cambios de estilo en todo el aviso para mejorar la legibilidad.' %}
+  {% set main_cta = 'Si tiene alguna pregunta sobre estas actualizaciones o sobre nuestras prácticas de privacidad, no dude en contactarnos en cualquier momento en <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'fi' %}
+  {% set description = 'Olemme päivittäneet <a href="/privacy/firefox/next">Firefoxin tietosuojaselosteen</a> (voimassa [1. tammikuuta 2027] alkaen) vastaamaan viimeaikaisia tuote- ja lakimuutoksia.' %}
+  {% set list_title = 'Nämä asiat ovat muuttuneet:' %}
+  {% set list_item_one = 'Päivitimme osion, jossa kuvataan, miten <i>Firefox VPN tarjotaan käyttöösi</i>. Osiossa selvennetään nyt, miten Firefox VPN aktivoidaan mobiililaitteilla joko Mozilla-tiliä käyttäen tai ilman tiliä.' %}
+  {% set list_item_two = 'Päivitimme osion, jossa kuvataan, miten <i> tarjoamme ja parannamme hakutoimintoja ja hakuehdotuksia</i>. Se esittää nyt selkeämmin tavat, joilla Firefox ja Mozilla tarjoavat sinulle ehdotuksia.' %}
+  {% set list_item_three = 'Olemme myös päivittäneet kyseisen osion kuvaamaan uutta valinnaista <a href="https://support.mozilla.org/kb/quick-answers-mobile">Pikavastaukset</a>-ominaisuuttamme, joka vastaa tekoälyn avulla puheella tekemiisi hakuihin Firefoxin mobiiliversiossa.' %}
+  {% set list_item_four = 'Päivitimme osion, jossa kuvataan, millä tavoin <i>Firefoxin Uusi välilehti -sivulla näytetään asiaankuuluvaa sisältöä ja mainoksia</i>. Osio tarjoaa nyt lisätietoa Uusi välilehti -sivulla saatavilla olevista pienoisohjelmista sekä siitä, miten valitsemme sinulle asiaankuuluvaa sisältöä, kuten pikavalintoja.' %}
+  {% set list_item_five = 'Lisäsimme tietoja <a href="https://support.mozilla.org/kb/firefox-referrals">viittauskoodien</a> käytöstä Firefox-asennusten yhdistämiseksi yksittäisiin jakamislinkkeihin. Näitä koodeja käytetään ainoastaan määrittämään, minkä tahon ansiosta asennus on tehty. Koodeja ei koskaan käytetä mainostamiseen tai muihin tarkoituksiin.' %}
+  {% set list_item_six = 'Järjestimme uudelleen <i>oikeuksiasi ja valintojasi</i> koskevan osion. Tavoitteena oli tehdä siitä helpompi ymmärtää. Jos olet Yhdistyneessä kuningaskunnassa, olemme myös lisänneet tietoa tietosuojaoikeuksistasi ja niiden käyttämisestä.' %}
+  {% set list_item_seven = 'Päivitimme oikeusperusteiden taulukon vastaamaan näitä muutoksia tietojesi käsittelyssä.' %}
+  {% set list_item_eight = 'Päivitimme luettelon palveluntarjoajista ja kumppaneista, joiden kanssa Mozilla tekee yhteistyötä tarjotakseen sinulle Firefoxin ja siihen liittyviä palveluita.' %}
+  {% set list_item_nine = 'Teimme myös pieniä tyylillisiä muutoksia koko selosteeseen sen luettavuuden parantamiseksi.' %}
+  {% set main_cta = 'Jos sinulla on näihin muutoksiin tai tietosuojakäytäntöihimme liittyviä kysymyksiä, voit koska tahansa ottaa meihin yhteyttä osoitteeseen <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'fr' %}
+  {% set description = 'Nous avons mis à jour la <a href="/privacy/firefox/next">Politique de confidentialité de Firefox</a>, qui entrera en vigueur le [1er janvier 2027], afin de refléter les récentes évolutions du produit et de la législation.' %}
+  {% set list_title = 'Voici les nouveautés :' %}
+  {% set list_item_one = 'Nous avons mis à jour la section qui décrit <i>comment nous vous fournissons Firefox VPN</i> afin d’expliquer comment activer Firefox VPN sur les appareils mobiles, avec ou sans compte Mozilla.' %}
+  {% set list_item_two = 'Nous avons mis à jour la section qui décrit comment nous <i>fournissons et améliorons la fonctionnalité de recherche et les suggestions</i> afin de préciser comment Firefox et Mozilla vous proposent des suggestions.' %}
+  {% set list_item_three = 'Nous avons également mis à jour cette section afin de décrire notre nouvelle fonctionnalité facultative <a href="https://support.mozilla.org/kb/quick-answers-mobile">Réponses rapides</a>, qui utilise l’IA pour répondre à vos requêtes de recherche vocales dans Firefox pour mobile.' %}
+  {% set list_item_four = 'Nous avons mis à jour la section qui décrit comment nous <i>proposons du contenu et de la publicité pertinents sur la page Nouvel onglet de Firefox</i> afin de fournir davantage d’informations sur les widgets disponibles sur la page Nouvel onglet et sur la manière dont nous sélectionnons pour vous du contenu pertinent, comme les raccourcis.' %}
+  {% set list_item_five = 'Nous avons ajouté des précisions sur notre utilisation des <a href="https://support.mozilla.org/kb/firefox-referrals">codes de parrainage</a> pour attribuer les installations de Firefox à des liens de partage individuels. Ces codes servent exclusivement à comptabiliser les installations parrainées et ne sont jamais utilisés à des fins publicitaires ou autres.' %}
+  {% set list_item_six = 'Nous avons réorganisé la section <i>Vos droits et vos choix</i> afin, nous l’espérons, de la rendre plus facile à comprendre. Pour les utilisateurs situés au Royaume-Uni, nous avons également ajouté davantage d’informations sur vos droits en matière de protection des données et sur la manière de les exercer.' %}
+  {% set list_item_seven = 'Nous avons mis à jour le tableau des bases juridiques afin de refléter ces changements dans la manière dont nous traitons vos données.' %}
+  {% set list_item_eight = 'Nous avons mis à jour la liste des prestataires de services et des partenaires avec lesquels Mozilla collabore pour vous fournir Firefox et les services associés.' %}
+  {% set list_item_nine = 'Nous avons également apporté de légères modifications stylistiques à l’ensemble de la Politique afin d’en améliorer la lisibilité.' %}
+  {% set main_cta = 'Si vous avez des questions concernant ces mises à jour ou nos pratiques en matière de confidentialité, n’hésitez pas à nous contacter à tout moment à l’adresse <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'hu' %}
+  {% set description = 'A <a href="/privacy/firefox/next">Firefox adatvédelmi nyilatkozatát</a> [2027. január 1-jei] hatállyal frissítettük, hogy tükrözze a termékeket és a jogszabályokat érintő legutóbbi változásokat. ' %}
+  {% set list_title = 'Íme az újdonságok:' %}
+  {% set list_item_one = 'Frissítettük azt a szakaszt, amely bemutatja, hogyan <i>tesszük elérhetővé a Firefox VPN-t</i>. Most már azt is ismerteti, hogyan aktiválhatja a Firefox VPN-t mobileszközökön Mozilla-fiókkal vagy anélkül.' %}
+  {% set list_item_two = 'Frissítettük a <i>keresési funkciók és javaslatok biztosításáról</i>, illetve fejlesztéséről szóló szakaszt, hogy egyértelműbben bemutassa, hogyan jelenít meg javaslatokat a Firefox és a Mozilla.' %}
+  {% set list_item_three = 'Ezt a szakaszt az új, opcionális <a href="https://support.mozilla.org/kb/quick-answers-mobile">Gyors válaszok</a> funkció ismertetésével is kiegészítettük. A funkció MI-t használ arra, hogy válaszoljon a Firefox mobilalkalmazásában hanggal indított keresésekre.' %}
+  {% set list_item_four = 'Frissítettük azt a szakaszt, amely a <i>Firefox Új lap oldalán megjelenő releváns tartalmakról és hirdetésekről</i> szól. Több információt adtunk az Új lapon elérhető minialkalmazásokról, valamint arról, hogyan választjuk ki az Ön számára releváns tartalmakat, például a gyorshivatkozásokat.' %}
+  {% set list_item_five = 'Részleteztük, hogyan használunk <a href="https://support.mozilla.org/kb/firefox-referrals">ajánlási kódokat</a> arra, hogy a Firefox-telepítéseket az egyes megosztási hivatkozásokhoz rendeljük. Ezeket a kódokat kizárólag a telepítések jóváírására használjuk, hirdetési vagy egyéb célokra soha.' %}
+  {% set list_item_six = 'Átszerveztük Az <i>Ön jogai és döntései</i> című szakaszt, hogy remélhetőleg könnyebben érthető legyen. Az Egyesült Királyságban élő felhasználók számára további információkat is hozzáadtunk az adatvédelemmel kapcsolatos jogaikról és azok érvényesítésének módjáról.' %}
+  {% set list_item_seven = 'Frissítettük a jogalapok táblázatát, hogy az tükrözze az adatkezelésünkben bekövetkezett változásokat.' %}
+  {% set list_item_eight = 'Frissítettük azon szolgáltatók és partnerek listáját is, amelyekkel a Mozilla együttműködik annak érdekében, hogy Ön igénybe vehesse a Firefoxot és a kapcsolódó szolgáltatásokat.' %}
+  {% set list_item_nine = 'A nyilatkozat egészében kisebb stilisztikai módosításokat is végeztünk az olvashatóság javítása érdekében.' %}
+  {% set main_cta = 'Ha bármilyen kérdése van ezekkel a frissítésekkel vagy az adatvédelmi gyakorlatunkkal kapcsolatban, forduljon hozzánk bizalommal a <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a> e-mail-címen.' %}
+{% elif LANG == 'id' %}
+  {% set description = 'Kami telah memperbarui <a href="/privacy/firefox/next">Pemberitahuan Privasi Firefox</a> yang berlaku mulai [1 Januari 2027] untuk mencerminkan perubahan terbaru pada produk dan ketentuan hukum.' %}
+  {% set list_title = 'Berikut ini yang baru:' %}
+  {% set list_item_one = 'Kami memperbarui bagian yang menggambarkan cara kami <i>menyediakan layanan Firefox VPN kepada Anda</i> untuk menjelaskan cara mengaktifkan Firefox VPN di perangkat seluler, dengan atau tanpa akun Mozilla.' %}
+  {% set list_item_two = 'Kami memperbarui bagian yang menggambarkan cara kami <i>menyediakan dan meningkatkan fungsi dan saran pencarian</i> untuk memperjelas cara Firefox dan Mozilla memberikan saran kepada Anda.' %}
+  {% set list_item_three = 'Kami juga telah memperbarui bagian tersebut untuk menggambarkan fitur opsional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Jawaban Cepat</a> kami yang baru. Fitur ini menggunakan AI untuk menjawab pencarian suara Anda di Firefox untuk Ponsel.' %}
+  {% set list_item_four = 'Kami memperbarui bagian yang menggambarkan cara kami <i>menampilkan konten dan iklan yang relevan di Tab Baru Firefox</i> untuk memberikan lebih banyak informasi tentang widget yang tersedia di Tab Baru dan cara kami memilih konten yang relevan untuk Anda, seperti pintasan.' %}
+  {% set list_item_five = 'Kami menambahkan detail tentang penggunaan kami atas <a href="https://support.mozilla.org/kb/firefox-referrals">kode perujuk</a> untuk mengaitkan setiap penginstalan Firefox dengan tautan berbagi yang digunakan. Kode ini hanya digunakan untuk mengaitkan penginstalan dengan perujuknya dan tidak akan pernah digunakan untuk iklan atau keperluan lainnya.' %}
+  {% set list_item_six = 'Kami menata ulang bagian tentang <i>Hak dan Pilihan Anda agar</i> lebih mudah dipahami. Bagi pengguna di Britania Raya, kami juga menambahkan lebih banyak informasi tentang hak-hak perlindungan data Anda dan cara menggunakan hak tersebut.' %}
+  {% set list_item_seven = 'Kami memperbarui tabel dasar hukum untuk mencerminkan perubahan ini pada cara kami memproses data Anda.' %}
+  {% set list_item_eight = 'Kami memperbarui daftar mitra dan penyedia layanan yang bekerja sama dengan Mozilla untuk menyediakan Firefox dan layanan terkait kepada Anda.' %}
+  {% set list_item_nine = 'Kami juga melakukan sedikit perubahan gaya bahasa di seluruh pemberitahuan agar lebih mudah dibaca.' %}
+  {% set main_cta = 'Jika ada pertanyaan tentang pembaruan ini atau praktik privasi kami, silakan hubungi kami kapan saja di <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'it' %}
+  {% set description = 'Abbiamo aggiornato l'<a href="/privacy/firefox/next">Informativa sulla privacy di Firefox</a> che entrerà in vigore il [1° gennaio 2027], per riflettere le recenti modifiche apportate al prodotto e alla normativa.' %}
+  {% set list_title = 'Ecco le novità:' %}
+  {% set list_item_one = 'Abbiamo aggiornato la sezione che illustra <i>come ti forniamo Firefox VPN</i>, per spiegarti come attivarla sui dispositivi mobili, con o senza un account Mozilla.' %}
+  {% set list_item_two = 'Abbiamo aggiornato la sezione che descrive come <i>forniamo e miglioriamo le funzionalità di ricerca e i suggerimenti</i>, per chiarire in che modo Firefox e Mozilla ti offrono suggerimenti.' %}
+  {% set list_item_three = 'Abbiamo inoltre aggiornato tale sezione per descrivere la nuova funzionalità opzionale <a href="https://support.mozilla.org/kb/quick-answers-mobile">Risposte rapide</a>, che utilizza l'intelligenza artificiale per rispondere alle tue ricerche vocali su Firefox per dispositivi mobili.' %}
+  {% set list_item_four = 'Abbiamo aggiornato la sezione che descrive <i>come proponiamo contenuti e pubblicità pertinenti nella Nuova scheda di Firefox</i>, per spiegare meglio quali widget sono disponibili nella Nuova scheda e come selezioniamo per te i contenuti pertinenti, come le scorciatoie.' %}
+  {% set list_item_five = 'Abbiamo aggiunto maggiori dettagli sul nostro utilizzo dei <a href="https://support.mozilla.org/kb/firefox-referrals">codici di invito</a> per attribuire le installazioni di Firefox ai singoli link di condivisione. Questi codici vengono utilizzati esclusivamente per l'attribuzione delle installazioni e mai a fini pubblicitari o di altro tipo.' %}
+  {% set list_item_six = 'Abbiamo riorganizzato la sezione <i>I tuoi diritti e le tue scelte</i> nella speranza di renderla più facile da comprendere. Per gli utenti del Regno Unito, abbiamo inoltre aggiunto ulteriori informazioni sui diritti in materia di protezione dei dati e su come esercitarli.' %}
+  {% set list_item_seven = 'Abbiamo aggiornato la tabella delle basi legali per riflettere questi cambiamenti nelle modalità di elaborazione dei tuoi dati.' %}
+  {% set list_item_eight = 'Abbiamo aggiornato l'elenco dei fornitori di servizi e dei partner con cui Mozilla collabora per offrirti Firefox e i servizi correlati.' %}
+  {% set list_item_nine = 'Abbiamo inoltre apportato alcune lievi modifiche stilistiche in tutto il testo dell'Informativa per migliorarne la leggibilità.' %}
+  {% set main_cta = 'Per qualsiasi domanda su questi aggiornamenti o sulle nostre pratiche di privacy, puoi contattarci in ogni momento all’indirizzo <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'ja' %}
+  {% set description = 'Mozilla では、製品および法令に関する最近の変更を反映するため、<a href="/privacy/firefox/next">Firefox のプライバシーに関する通知</a>（[2027 年 1 月 1 日] 発効）を更新しました。' %}
+  {% set list_title = '主な変更点は次のとおりです:' %}
+  {% set list_item_one = '「Firefox VPN の提供方法」についての説明を更新し、Mozilla アカウントの有無にかかわらず、モバイルデバイスで Firefox VPN を有効にする方法を追記しました。' %}
+  {% set list_item_two = '「検索機能と提案の提供・改善方法」についての説明を更新し、Firefox と Mozilla が提案をどのように提供しているかを明確にしました。' %}
+  {% set list_item_three = 'また、同セクションを更新し、新しいオプション機能「<a href="https://support.mozilla.org/kb/quick-answers-mobile">クイックアンサー</a>」についての説明も追加しました。この機能は、モバイル版 Firefox で音声による検索クエリーに AI を使って回答します。' %}
+  {% set list_item_four = '「Firefox の新しいタブで関連性の高いコンテンツや広告を表示する方法」についての説明を更新し、新しいタブで使用できるウィジェットや、ショートカットなど、あなた向けの関連性の高いコンテンツの選定方法について、より詳しい情報を追加しました。' %}
+  {% set list_item_five = 'Firefox のインストールを個々の共有リンクに紐付けるための <a href="https://support.mozilla.org/kb/firefox-referrals">紹介コード</a>の使用方法について、詳細を追加しました。これらのコードは、インストールを紹介者の実績として計上するためにのみ使用され、広告配信やその他の目的に使用されることはありません。' %}
+  {% set list_item_six = '「あなたの権利と選択肢」の説明を再構成し、少しでもわかりやすくなるよう改善しました。英国のユーザー向けに、データ保護に関する権利とその行使方法について、さらなる情報を追加しました。' %}
+  {% set list_item_seven = '上記のようなあなたのデータの処理方法の変更を反映するため、法的根拠の表を更新しました。' %}
+  {% set list_item_eight = 'Mozilla が Firefox および関連サービスを提供するにあたって提携しているサービスプロバイダーとパートナーの一覧を更新しました。' %}
+  {% set list_item_nine = 'また、通知全体にわたって文言に軽微な修正を加え、読みやすさを向上させました。' %}
+  {% set main_cta = 'これらの更新内容や Mozilla のプライバシー慣行についてご質問がある場合は、いつでも<a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>までお気軽にお問い合わせください。' %}
+{% elif LANG == 'nl' %}
+  {% set description = 'We hebben de <a href="/privacy/firefox/next">Firefox-privacyverklaring</a> bijgewerkt in verband met recente product- en wetswijzigingen. De bijgewerkte verklaring treedt in werking op [1 januari 2027].' %}
+  {% set list_title = 'Dit is er nieuw:' %}
+  {% set list_item_one = 'We hebben de sectie bijgewerkt die beschrijft hoe we <i>u voorzien van Firefox VPN</i>, om uit te leggen hoe u Firefox VPN op mobiele apparaten activeert, met of zonder Mozilla-account.' %}
+  {% set list_item_two = 'We hebben de sectie bijgewerkt die beschrijft hoe we <i>zoekfunctionaliteit en suggesties bieden en verbeteren</i>, om te verduidelijken hoe Firefox en Mozilla u suggesties bieden.' %}
+  {% set list_item_three = 'We hebben die sectie ook bijgewerkt om onze nieuwe optionele functie <a href="https://support.mozilla.org/kb/quick-answers-mobile">Snelle antwoorden</a> te beschrijven. Deze functie gebruikt AI om uw spraakgestuurde zoekopdrachten in Firefox voor mobiel te beantwoorden.' %}
+  {% set list_item_four = 'We hebben de sectie bijgewerkt die beschrijft hoe <i>we relevante content en reclame verzorgen op de pagina Nieuw tabblad van Firefox</i>, om u meer informatie te bieden over widgets die beschikbaar zijn op Nieuw tabblad en over hoe we relevante content voor u selecteren, zoals snelkoppelingen.' %}
+  {% set list_item_five = 'We hebben meer informatie toegevoegd over ons gebruik van <a href="https://support.mozilla.org/kb/firefox-referrals">verwijzingscodes</a> om Firefox-installaties toe te schrijven aan afzonderlijke deelkoppelingen. Deze codes worden uitsluitend gebruikt voor het toeschrijven van installaties en nooit voor reclame of andere doeleinden.' %}
+  {% set list_item_six = 'We hebben de sectie <i>Uw rechten en keuzemogelijkheden</i> opnieuw ingedeeld om deze hopelijk begrijpelijker te maken. Voor gebruikers in het Verenigd Koninkrijk hebben we bovendien meer informatie toegevoegd over hun rechten op het gebied van gegevensbescherming en hoe zij die kunnen uitoefenen.' %}
+  {% set list_item_seven = 'We hebben de tabel met wettelijke bases bijgewerkt, zodat die aansluit bij de genoemde wijzigingen in de manier waarop we uw gegevens verwerken.' %}
+  {% set list_item_eight = 'We hebben de lijst bijgewerkt van dienstverleners en partners waarmee Mozilla samenwerkt om Firefox en gerelateerde services aan u te leveren.' %}
+  {% set list_item_nine = 'Daarnaast hebben we in de hele Privacyverklaring kleine stilistische wijzigingen aangebracht om de leesbaarheid te verbeteren.' %}
+  {% set main_cta = 'Als u vragen hebt over deze updates of onze privacypraktijken, kunt u op elk gewenst moment contact met ons opnemen via <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'pl' %}
+  {% set description = 'Zaktualizowaliśmy <a href="/privacy/firefox/next">Zasady prywatności przeglądarki Firefox</a> ze skutkiem od [1 stycznia 2027 r.], aby uwzględnić ostatnie zmiany w produkcie i w przepisach prawa.' %}
+  {% set list_title = 'Oto nowości:' %}
+  {% set list_item_one = 'Zaktualizowaliśmy sekcję, w której opisujemy <i>sposób świadczenia usługi Firefox VPN</i>, dodając objaśnienie, jak aktywować Firefox VPN na urządzeniach mobilnych z użyciem i bez użycia konta Mozilla.' %}
+  {% set list_item_two = 'Zaktualizowaliśmy sekcję dotyczącą <i>zapewniania i ulepszania funkcji wyszukiwania i podpowiedzi</i>, w jaki sposób Firefox i Mozilla dostarczają użytkownikowi podpowiedzi.' %}
+  {% set list_item_three = 'Ponadto zaktualizowaliśmy tę sekcję, dodając opis naszej nowej, opcjonalnej funkcji <a href="https://support.mozilla.org/kb/quick-answers-mobile">Szybkie odpowiedzi</a>, która za pomocą sztucznej inteligencji odpowiada na głosowe zapytania wyszukiwania użytkownika w przeglądarce Firefox na urządzeniach mobilnych.' %}
+  {% set list_item_four = 'Zaktualizowaliśmy sekcję opisującą sposób, w jaki <i>wyświetlamy odpowiednie treści i reklamy na stronie Nowa karta przeglądarki Firefox</i>, dodając więcej informacji na temat widżetów dostępnych na stronie Nowa karta oraz sposobu wybierania treści odpowiednich dla danego użytkownika, takich jak skróty.' %}
+  {% set list_item_five = 'Uszczegółowiliśmy informacje na temat sposobu, w jaki korzystamy z <a href="https://support.mozilla.org/kb/firefox-referrals">kodów polecających</a> w celu przypisywania instalacji przeglądarki Firefox do poszczególnych odnośników udostępnianych przez użytkowników. Kody te służą wyłącznie do przypisywania dokonanych instalacji do osób polecających i nigdy nie są używane do celów reklamowych ani żadnych innych.' %}
+  {% set list_item_six = 'Zmieniliśmy układ sekcji dotyczącej <i>praw i wyborów użytkownika</i>, aby – mamy nadzieję – była ona łatwiejsza do zrozumienia. W przypadku użytkowników w Zjednoczonym Królestwie dodaliśmy także więcej informacji na temat praw związanych z ochroną ich danych oraz sposobu korzystania z tych praw.' %}
+  {% set list_item_seven = 'Zaktualizowaliśmy tabelę podstaw prawnych, aby odzwierciedlić te zmiany w sposobie przetwarzania danych użytkownika.' %}
+  {% set list_item_eight = 'Zaktualizowaliśmy listę dostawców usług i partnerów, z którymi współpracuje Mozilla w związku z dostarczaniem przeglądarki Firefox i usług powiązanych.' %}
+  {% set list_item_nine = 'Wprowadziliśmy także w całych Zasadach drobne zmiany stylistyczne poprawiające ich czytelność.' %}
+  {% set main_cta = 'W razie jakichkolwiek pytań dotyczących tych aktualizacji lub naszych praktyk w zakresie ochrony prywatności prosimy o kontakt w dowolnym momencie pod adresem <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'pt-BR' %}
+  {% set description = 'O <a href="/privacy/firefox/next">Aviso de privacidade do Firefox</a> foi atualizado para contemplar mudanças recentes nos produtos e na legislação. As alterações entram em vigor em [1º de janeiro de 2027].' %}
+  {% set list_title = 'Confira o que mudou:' %}
+  {% set list_item_one = 'Atualizamos a seção que explica <i>como disponibilizamos o Firefox VPN para você</i>, incluindo orientações sobre como ativar o serviço em dispositivos móveis, com ou sem uma conta da Mozilla.' %}
+  {% set list_item_two = 'Atualizamos a seção que explica como <i>oferecemos e aprimoramos os recursos de pesquisa e as sugestões</i>, para esclarecer como o Firefox e a Mozilla oferecem sugestões a você.' %}
+  {% set list_item_three = 'Também atualizamos essa seção para apresentar nosso novo recurso opcional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Respostas rápidas</a>, que utiliza IA para responder às suas pesquisas por voz no Firefox para dispositivos móveis.' %}
+  {% set list_item_four = 'Atualizamos a seção que explica como <i>exibimos conteúdo e anúncios relevantes na página Nova aba do Firefox</i>. O objetivo é fornecer mais informações sobre os widgets disponíveis nessa página e sobre como selecionamos conteúdos relevantes para você, como os atalhos.' %}
+  {% set list_item_five = 'Adicionamos informações sobre o uso de <a href="https://support.mozilla.org/kb/firefox-referrals">códigos de indicação</a> para atribuir instalações do Firefox a links individuais de compartilhamento. Esses códigos são usados exclusivamente para atribuir o crédito pelas instalações e nunca são utilizados para fins publicitários ou de qualquer outra natureza.' %}
+  {% set list_item_six = 'Reorganizamos a seção <i>Seus direitos e suas escolhas</i> na esperança de torná-la mais fácil de entender. Para quem está no Reino Unido, também incluímos mais informações sobre os direitos relacionados à proteção de dados e como exercê-los.' %}
+  {% set list_item_seven = 'Atualizamos a tabela de bases legais para refletir essas mudanças na forma como tratamos seus dados.' %}
+  {% set list_item_eight = 'Atualizamos a lista de prestadores de serviços e parceiros com os quais a Mozilla trabalha para oferecer a você o Firefox e os serviços relacionados.' %}
+  {% set list_item_nine = 'Também fizemos pequenos ajustes de estilo em todo o Aviso de privacidade para facilitar a leitura.' %}
+  {% set main_cta = 'Se você tiver qualquer dúvida sobre essas atualizações ou nossas práticas de privacidade, entre em contato conosco a qualquer momento enviando um e-mail para <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'ru' %}
+  {% set description = 'Мы обновили <a href="/privacy/firefox/next">Уведомление о конфиденциальности для браузера Firefox</a>, которое вступает в силу с [1 января 2027 г.], чтобы отразить последние изменения в продукте и законодательстве.' %}
+  {% set list_title = 'Что нового:' %}
+  {% set list_item_one = 'Мы обновили раздел, в котором описано, как мы <i>предоставляем вам Firefox VPN</i>, чтобы объяснить, как активировать Firefox VPN на мобильных устройствах с аккаунтом Mozilla или без него.' %}
+  {% set list_item_two = 'Мы обновили раздел, в котором описано, как мы <i>предоставляем и улучшаем функции поиска и поисковые подсказки</i>, чтобы пояснить, как Firefox и Mozilla предоставляют вам подсказки.' %}
+  {% set list_item_three = 'Мы также дополнили этот раздел описанием нашей новой необязательной функции «<a href="https://support.mozilla.org/kb/quick-answers-mobile">Быстрые ответы</a>», которая с помощью ИИ отвечает на ваши голосовые поисковые запросы в Firefox для мобильных устройств.' %}
+  {% set list_item_four = 'Мы обновили раздел, в котором описано, как мы <i>показываем релевантный контент и рекламу в Новой вкладке Firefox</i>, чтобы подробнее рассказать о виджетах, доступных в Новой вкладке, и о том, как мы подбираем для вас релевантный контент, например ярлыки.' %}
+  {% set list_item_five = 'Мы добавили подробную информацию о том, как используем <a href="https://support.mozilla.org/kb/firefox-referrals">реферальные коды</a>для привязки установок Firefox к конкретным ссылкам, которыми поделились пользователи. Эти коды используются исключительно для того, чтобы засчитывать установки, и никогда — в рекламных или иных целях.' %}
+  {% set list_item_six = 'Мы изменили структуру раздела « <i>Ваши права и выбор</i>», чтобы, как мы надеемся, сделать его понятнее. Для пользователей, находящихся в Соединённом Королевстве, мы также добавили больше информации об их правах в области защиты данных и о том, как их осуществить.' %}
+  {% set list_item_seven = 'Мы обновили таблицу правовых оснований, чтобы отразить эти изменения в части обработки ваших данных.' %}
+  {% set list_item_eight = 'Мы обновили список поставщиков услуг и партнеров, с которыми Mozilla сотрудничает, чтобы предоставлять вам Firefox и связанные с ним сервисы.' %}
+  {% set list_item_nine = 'Кроме того, мы внесли по всему тексту Уведомления небольшие стилистические правки, чтобы его было проще читать.' %}
+  {% set main_cta = 'Если у вас возникнут какие-либо вопросы относительно этих обновлений или наших практик в области конфиденциальности, обращайтесь к нам в любое время по адресу <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% elif LANG == 'tr' %}
+  {% set description = '<a href="/privacy/firefox/next">Firefox Gizlilik Bildirimi’ni</a>, son ürün ve mevzuat değişikliklerini yansıtmak amacıyla [1 Ocak 2027] tarihinden itibaren geçerli olmak üzere güncelledik. ' %}
+  {% set list_title = 'Yenilikler:' %}
+  {% set list_item_one = 'Firefox VPN’i Mozilla hesabıyla veya Mozilla hesabı olmadan mobil cihazlarda nasıl etkinleştirebileceğinizi açıklamak amacıyla, <i>Firefox VPN’i size nasıl sağladığımızı</i> anlattığımız bölümü güncelledik.' %}
+  {% set list_item_two = 'Firefox ve Mozilla’nın önerileri size nasıl sunduğunu netleştirmek amacıyla, <i>arama işlevlerini ve önerileri nasıl sunduğumuzu ve iyileştirdiğimizi</i>açıkladığımız bölümü güncelledik.' %}
+  {% set list_item_three = 'Ayrıca mobil cihazlar için Firefox’ta sesli arama sorgularınızı yapay zekadan yararlanarak yanıtlayan yeni ve isteğe bağlı <a href="https://support.mozilla.org/kb/quick-answers-mobile">Hızlı Yanıtlar</a> özelliğimizi açıklamak amacıyla bu bölümü güncelledik.' %}
+  {% set list_item_four = 'Yeni Sekme’de kullanılabilen widget’larla ilgili daha fazla bilgi vermek ve kısayollar gibi ilgili içerikleri sizin için nasıl seçtiğimizi açıklamak amacıyla <i>Firefox Yeni Sekme’de ilgili içerikleri ve reklamları nasıl sunduğumuzu</i> anlattığımız bölümü güncelledik.' %}
+  {% set list_item_five = 'Kişiye özel paylaşım bağlantıları üzerinden yapılan Firefox kurulumlarının hangi bağlantıdan geldiğini belirlemek için <a href="https://support.mozilla.org/kb/firefox-referrals">yönlendirme kodlarını</a> nasıl kullandığımıza dair ayrıntılar ekledik. Bu kodlar yalnızca kurulumların hangi bağlantıdan geldiğini belirlemek amacıyla kullanılır; hiçbir zaman reklamcılık için veya başka herhangi bir amaçla kullanılmaz.' %}
+  {% set list_item_six = 'Daha kolay anlaşılmasını umarak <i>Haklarınız ve Tercihleriniz</i> hakkındaki bölümü yeniden düzenledik. Ayrıca Birleşik Krallık’taki kullanıcılar için, veri koruma hakları ve bu hakların nasıl kullanılacağı hakkında daha fazla bilgi ekledik.' %}
+  {% set list_item_seven = 'Yasal dayanaklar tablosunu, verilerinizi işleme şeklimizdeki bu değişiklikleri yansıtacak şekilde güncelledik.' %}
+  {% set list_item_eight = 'Mozilla’nın Firefox’u ve ilgili hizmetleri size sağlamak için birlikte çalıştığı hizmet sağlayıcıların ve iş ortaklarının listesini güncelledik.' %}
+  {% set list_item_nine = 'Ayrıca okunabilirliği artırmak için Bildirim’in genelinde küçük stil değişiklikleri yaptık.' %}
+  {% set main_cta = 'Bu güncellemeler veya gizlilik uygulamalarımız hakkında sorularınız varsa dilediğiniz zaman <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a> adresinden bizimle iletişime geçebilirsiniz.' %}
+{% elif LANG == 'zh-CN' %}
+  {% set description = '我们已更新 <a href="/privacy/firefox/next">Firefox 隐私声明</a>，新版本自 [2027 年 1 月 1 日] 起生效，以体现近期的产品和法规变更。' %}
+  {% set list_title = '更新内容如下：' %}
+  {% set list_item_one = '我们更新了 <i>“向您提供 Firefox VPN”</i>章节的内容，补充说明如何在移动设备上激活 Firefox VPN（无论是否拥有 Mozilla 帐户）。' %}
+  {% set list_item_two = '我们更新了<i>“提供并改进搜索功能与建议”</i>章节的内容，以阐明 Firefox 和 Mozilla 如何向您提供建议。' %}
+  {% set list_item_three = '我们还更新了该章节，介绍我们推出的可选新功能<a href="https://support.mozilla.org/kb/quick-answers-mobile">快速解答</a>。该功能借助 AI 回答您在 Firefox 移动版中的语音搜索查询。' %}
+  {% set list_item_four = '我们更新了 <i>“在 Firefox 新标签页上提供相关内容和广告”</i>章节的内容，补充说明新标签页上可用的小组件，以及我们如何为您挑选快捷方式等相关内容。' %}
+  {% set list_item_five = '我们补充说明了<a href="https://support.mozilla.org/kb/firefox-referrals">推荐码</a>的使用方式，这类代码用于将 Firefox 安装归因至各个分享链接。这些推荐码仅用于认定安装的推荐归属，绝不会用于广告投放或其他用途。' %}
+  {% set list_item_six = '我们重新梳理了<i>“您的权利和选择”</i>章节的结构，力求让内容更易于理解。针对英国地区用户，我们还补充了数据保护相关权利以及权利行使方式的详细说明。' %}
+  {% set list_item_seven = '我们更新了法律依据表格，以反映我们在数据处理方式上的这些变更。' %}
+  {% set list_item_eight = '我们更新了与 Mozilla 合作、为您提供 Firefox 及相关服务的服务提供商和合作伙伴名单。' %}
+  {% set list_item_nine = '此外，我们对整篇声明的文字进行了细微的风格调整，以提升可读性。' %}
+  {% set main_cta = '如果您对这些更新或我们的隐私实践有任何疑问，请随时发送电子邮件至 <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>与我们联系。' %}
+{% elif LANG == 'zh-TW' %}
+  {% set description = '我們已更新<a href="/privacy/firefox/next">Firefox 隱私權公告</a>，以反映近期的產品與法規變更。更新後的公告將於 [2027 年 1 月 1 日] 生效。' %}
+  {% set list_title = '本次更新內容如下：' %}
+  {% set list_item_one = '我們已更新說明如何<i>提供 Firefox VPN</i>的章節，進一步說明如何在行動裝置上啟用 Firefox VPN，無論您是否擁有 Mozilla 帳號。' %}
+  {% set list_item_two = '我們已更新說明如何<i>提供及改善搜尋功能與搜尋建議</i>的章節，以釐清 Firefox 和 Mozilla 如何提供建議。' %}
+  {% set list_item_three = '我們也已更新該章節，介紹全新推出、可自行選擇是否使用的<a href="https://support.mozilla.org/kb/quick-answers-mobile">Quick Answers</a>(快速解答) 功能。此功能運用 AI，回答您在 Firefox 行動版透過語音提出的搜尋查詢。' %}
+  {% set list_item_four = '我們已更新說明如何<i>在 Firefox 新分頁提供相關內容與廣告</i>的章節，進一步說明新分頁提供的小工具，以及我們如何為您選擇捷徑等相關內容。' %}
+  {% set list_item_five = '我們新增了有關<a href="https://support.mozilla.org/kb/firefox-referrals">推薦碼</a>使用方式的詳細說明，這些代碼用於將 Firefox 的安裝歸因於各個分享連結。這些代碼僅用於歸因安裝，絕不會用於廣告或其他用途。' %}
+  {% set list_item_six = '我們重新整理了<i>您的權利與選擇</i>章節，希望讓內容更易於瞭解。對於位於英國的使用者，我們也增補了有關您所享有的資料保護權利，以及如何行使這些權利的資訊。' %}
+  {% set list_item_seven = '我們已更新資料處理法律依據表，以反映上述資料處理方式的變更。' %}
+  {% set list_item_eight = '我們已更新與 Mozilla 合作提供 Firefox 及相關服務的服務供應商與合作夥伴清單。' %}
+  {% set list_item_nine = '我們也對整份公告進行了少量文字調整，讓內容更簡單易讀。' %}
+  {% set main_cta = '如對這些更新或我們的隱私權實務有任何疑問，歡迎隨時透過<a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>與我們聯絡。' %}
+{% else %}
+  {% set description = 'We’ve updated the <a href="/privacy/firefox/next">Firefox Privacy Notice</a> effective [January 1, 2027] to reflect recent product and legal changes.' %}
+  {% set list_title = 'Here’s what’s new:' %}
+  {% set list_item_one = 'We updated the section that describes how we <i>provide you with Firefox VPN</i> to explain how to activate Firefox VPN on mobile devices, with or without a Mozilla account.' %}
+  {% set list_item_two = 'We updated the section that describes how we <i>provide and improve search functionality and suggestions</i> to clarify how Firefox and Mozilla provide you with suggestions.' %}
+  {% set list_item_three = 'We’ve also updated that section to describe our new optional <a href="https://support.mozilla.org/kb/quick-answers-mobile">Quick Answers</a> feature, which uses AI to answer your voice-activated search queries on Firefox mobile.' %}
+  {% set list_item_four = 'We updated the section that describes how we <i>serve relevant content and advertising on Firefox New Tab</i> to provide more information about widgets available on New Tab and how we select relevant content, like shortcuts, for you.' %}
+  {% set list_item_five = 'We added details on our use of <a href="https://support.mozilla.org/kb/firefox-referrals">referral codes</a> to attribute Firefox installations from individual sharing links. These codes are strictly used for crediting installs and never for advertising or other purposes.' %}
+  {% set list_item_six = 'We reorganized the section about <i>Your Rights and Choices</i> to hopefully make it easier to understand. For users in the UK, we also added more information about your data protection rights and how to exercise them.' %}
+  {% set list_item_seven = 'We updated the lawful bases table to reflect these changes to how we process your data.' %}
+  {% set list_item_eight = 'We updated our list of the service providers and partners that Mozilla works with to provide Firefox and related services to you.' %}
+  {% set list_item_nine = 'We also made minor stylistic changes throughout the notice to improve readability.' %}
+  {% set main_cta = 'If you have any questions about these updates or our privacy practices, feel free to contact us at any time at <a href="mailto:compliance@mozilla.com">compliance@mozilla.com</a>.' %}
+{% endif %}
 
 {% block article %}
   <div itemprop="articleBody" class="mzp-c-article">
