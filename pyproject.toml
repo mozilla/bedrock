@@ -111,9 +111,6 @@ default-groups = ["dev", "docs"]
 #   3. Run `uv lock`, which only re-resolves the changed package. Commit both files.
 #   4. Once the release is 7 days old, remove the exemption and run `uv lock` again.
 exclude-newer = "7 days"
-# Temporary: Wagtail 8.1 was uploaded on 2026-11-02, so skip the cooldown for it. Remove
-# `wagtail = false` on or after 2026-11-10 and run `uv lock`, then check Wagtail is still 8.1.
-exclude-newer-package = { wagtail = false }
 
 [tool.ruff]
 line-length = 150
