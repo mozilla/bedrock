@@ -11,7 +11,7 @@
     "@mozmeao/cookie-helper": "^1.1.0",
     "@mozmeao/dnt-helper": "^1.0.0",
     "@mozmeao/trafficcop": "^3.1.0",
-    "@sentry/browser": "^10.76.2",
+    "@sentry/browser": "^11.10.0",
     "babel-loader": "^10.1.1",
     "caniuse-lite": "^1.0.30001816",
     "copy-webpack-plugin": "^14.0.0",
