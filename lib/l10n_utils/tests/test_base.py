@@ -131,6 +131,11 @@ class TestRender(TestCase):
         # Should use the user's base language (en-CA -> en) if no exact matches
         self._test(path, template, "en-CA", "en-CA,fr", 302, "/en-US/firefox/new/", active_locales=locales)
 
+    def test_no_default_and_no_mapped_translation_shows_locale_selection(self):
+        # "am" is not in PROD_LANGUAGES, so no translation can be redirected to:
+        # show the locale selection page instead of failing with a 500.
+        self._test("/firefox/new/", "firefox/new.html", "", "fr", 404, active_locales=["am"])
+
     def test_add_active_locales(self):
         # expect same results as above, but with locales from `add_active_locales`
         path = "/firefox/new/"
@@ -380,6 +385,10 @@ class TestL10nTemplateView(TestCase):
         (["am", "an", "en-US"], ["mk", "gu-IN"], "en-US"),
         # "am" is not a valid language in the list of PROD_LANGUAGES
         (["am", "an"], ["mk", "gu-IN"], "an"),
+        # No default and no translation in the language map returns `None`.
+        (["am"], ["mk", "gu-IN"], None),
+        (["am"], [], None),
+        ([], ["fr"], None),
     ),
 )
 @patch.object(

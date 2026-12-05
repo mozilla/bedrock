@@ -257,7 +257,9 @@ def get_best_translation(translations, accept_languages, strict=False):
     compares each accept language in full, and also the root. For example,
     "en-CA" looks for "en-CA" as well as "en", which maps to "en-US".
 
-    If none found, it returns the first language code for the first available translation.
+    If none found, it returns the default language if it is translated, else the
+    first available translation in the language map. It returns `None` if there
+    is no such translation, or if `strict` is true.
 
     """
     lang_map = language_url_map_with_fallbacks()
@@ -280,8 +282,10 @@ def get_best_translation(translations, accept_languages, strict=False):
             return settings.LANGUAGE_CODE
 
         # In the rare case the default language isn't in the list,
-        # return the first translation in the valid_lang_map.
-        return list(valid_lang_map.values())[0]
+        # return the first translation in the valid_lang_map, or `None`
+        # if no translation is in it, so the caller can show the locale
+        # selection page.
+        return next(iter(valid_lang_map.values()), None)
 
 
 def get_translations_native_names(locales):
