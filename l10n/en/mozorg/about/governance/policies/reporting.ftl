@@ -6,7 +6,7 @@
 
 reporting-community-participation = Community Participation Guidelines - How to Report
 reporting-how-to-report-violations = How to Report Violations of the Community Participation Guidelines
-reporting-this-document-provides = This document provides high-level information, for understanding and reporting violations of { -brand-name-mozilla }'s Community Participation Guidelines.
+reporting-this-document-provides = This document provides high-level information, for understanding and reporting violations of { -brand-name-mozilla }’s Community Participation Guidelines.
 reporting-from-the-community-participation = From the <a href="{ $cpg }">Community Participation Guidelines</a>:
 reporting-the-heart-of-mozilla-is = The heart of { -brand-name-mozilla } is people. We put people first and do our best to recognize, appreciate and respect the diversity of our global contributors. The { -brand-name-mozilla } Project welcomes contributions from everyone who shares our goals and wants to contribute in a healthy and constructive manner within our community. As such, we have adopted this code of conduct and require all those who participate to agree and adhere to these Community Participation Guidelines in order to help us create a safe and positive community experience for all.
 reporting-this-document-is-intended = This document is intended as an interface to existing documents, processes and people responsible for ensuring { -brand-name-mozilla }’s communities are healthy, and inclusive for all.
@@ -16,14 +16,14 @@ reporting-how-to-give-a-report = How to Give a Report
 reporting-if-you-believe-someone = If you believe someone is in physical danger, call your local emergency number.
 reporting-if-you-have-a-report-by = If you have a report <strong>by <em>and</em> about</strong> a contributor (for example, the report is made <strong>by</strong> one contributor <strong>about</strong> another contributor), then you should make your report at the <a href="{ $community_hotline }">Community Participation Guidelines hotline</a>.
 reporting-if-you-have-a-report-by-email = If you have a report <strong>by <em>and</em> about</strong> a contributor (for example, the report is made <strong>by</strong> one contributor <strong>about</strong> another contributor), then you should make your report at the <a href="{ $mailto_report }">cpg-report@mozilla.com</a>.
-reporting-if-you-have-a-report-about-employee = If you have a report about <strong>an employee</strong>, then you should report at the <a href="{ $employee_hotline }">{ -brand-name-mozilla } Employee hotline</a>. If you are an employee and need to submit a report, please consult { -brand-name-mozilla }'s internal policies and procedures to understand the reporting options available to you.
+reporting-if-you-have-a-report-about-employee = If you have a report about <strong>an employee</strong>, then you should report at the <a href="{ $employee_hotline }">{ -brand-name-mozilla } Employee hotline</a>. If you are an employee and need to submit a report, please consult { -brand-name-mozilla }’s internal policies and procedures to understand the reporting options available to you.
 reporting-put-another-way = Put another way…
 reporting-by = By
 reporting-employee = Employee
 reporting-contributor = Contributor
 reporting-about = About
 reporting-employee-hotline = Employee Hotline
-reporting-internal-policies = Refer to { -brand-name-mozilla }'s internal policies and procedures
+reporting-internal-policies = Refer to { -brand-name-mozilla }’s internal policies and procedures
 reporting-contractor = Contractor
 reporting-vendor = Vendor
 reporting-if-someone-reports-to = If someone reports to you…
