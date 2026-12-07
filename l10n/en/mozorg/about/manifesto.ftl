@@ -69,10 +69,10 @@ manifesto-details-promote-models = promote models for creating economic value fo
 manifesto-details-promote-the-mozilla = promote the { -brand-name-mozilla } Manifesto principles in public discourse and within the internet industry.
 
 manifesto-written-in-2007 = The { -brand-name-mozilla } Manifesto, written in 2007, outlines our core principles. The Pledge for a Healthy Internet was written as an addendum to the Manifesto in 2017 to reflect our deep commitment to ensuring the internet serves the needs of humans and humanity as a whole. Together, these two documents guide all work across { -brand-name-mozilla } — what we build, what we fund and how we work together as a community.
-manifesto-mozillas-pledge = { -brand-name-mozilla }'s Pledge
+manifesto-mozillas-pledge = { -brand-name-mozilla }’s Pledge
 manifesto-across-the-mozilla-project = Across the { -brand-name-mozilla } Project and every organization in the { -brand-name-mozilla } family, we pledge to support the { -brand-name-mozilla } Manifesto in its activities. Specifically, we will:
 manifesto-we-need-you = We Need You To Advance the Manifesto
-manifesto-an-internet-with-these-v2 = An internet with these qualities will not come to life on its own. People and organizations must embed these aspirations into internet technology and into the human experience with the internet. The { -brand-name-mozilla } Manifesto and Addendum represent { -brand-name-mozilla }'s commitment to advancing these aspirations. { -brand-name-mozilla } works with people and organizations everywhere who want to make the internet an even better place for everyone.
+manifesto-an-internet-with-these-v2 = An internet with these qualities will not come to life on its own. People and organizations must embed these aspirations into internet technology and into the human experience with the internet. The { -brand-name-mozilla } Manifesto and Addendum represent { -brand-name-mozilla }’s commitment to advancing these aspirations. { -brand-name-mozilla } works with people and organizations everywhere who want to make the internet an even better place for everyone.
 manifesto-our-commitments = Our Commitments
 manifesto-commitment-1 = Commitment 1
 manifesto-commitment-2 = Commitment 2
