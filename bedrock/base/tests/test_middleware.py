@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import base64
+import threading
 from contextlib import suppress
 from importlib import reload
 from unittest import mock
@@ -13,6 +14,8 @@ from django.http import HttpResponse
 from django.test import Client, RequestFactory, TestCase
 from django.test.utils import override_settings
 from django.urls import reverse
+from django.utils import translation
+from django.utils.translation import trans_real
 
 import csp.constants
 import pytest
@@ -26,6 +29,8 @@ from bedrock.base.middleware import (
     BedrockLocaleMiddleware,
     CSPMiddlewareByPathPrefix,
     SyntheticServerErrorMiddleware,
+    normalized_get_language,
+    simplified_check_for_language,
 )
 from bedrock.settings import _build_report_only_csp, _only_existing_directives, _override_csp
 
@@ -308,6 +313,101 @@ def test_BedrockLocaleMiddleware_skips_super_call_if_path_is_for_root_and_has_no
     fake_response = mock.Mock(name="fake response")
     middleware.process_response(fake_request, fake_response)
     assert not mock_django_localemiddleware_process_response.called
+
+
+def run_overlapping_in_threads(context_manager_factory, inside_both=None):
+    """Run two threads through `context_manager_factory()` so that their
+    blocks overlap and exit out of order: A enters, B enters, A exits, B exits.
+
+    This is what two Granian blocking threads do when their requests pass
+    through BedrockLocaleMiddleware at the same time.
+
+    `inside_both`, if given, runs in a third thread while both blocks are open,
+    and its return value is returned.
+    """
+    a_entered = threading.Event()
+    b_entered = threading.Event()
+    a_exited = threading.Event()
+    inside_both_done = threading.Event()
+    inside_both_result = {}
+
+    def run_first_request():
+        with context_manager_factory():
+            a_entered.set()
+            b_entered.wait(timeout=5)
+            inside_both_done.wait(timeout=5)
+        a_exited.set()
+
+    def run_second_request():
+        a_entered.wait(timeout=5)
+        with context_manager_factory():
+            b_entered.set()
+            a_exited.wait(timeout=5)
+
+    def observe_while_both_are_open():
+        b_entered.wait(timeout=5)
+        if inside_both:
+            inside_both_result["value"] = inside_both()
+        inside_both_done.set()
+
+    threads = [threading.Thread(target=target) for target in (run_first_request, run_second_request, observe_while_both_are_open)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+        assert not thread.is_alive()
+
+    return inside_both_result.get("value")
+
+
+@pytest.mark.parametrize(
+    "context_manager_factory",
+    [normalized_get_language, simplified_check_for_language],
+)
+def test_locale_patches_survive_overlapping_requests_in_threads(context_manager_factory):
+    # Overlapping requests must leave Django's functions exactly as they were.
+    # A wrapper left behind on each overlap nests inside the next one, and
+    # enough of them make every call raise RecursionError.
+    get_language_before = translation.get_language
+    check_for_language_before = trans_real.check_for_language
+
+    run_overlapping_in_threads(context_manager_factory)
+
+    assert translation.get_language is get_language_before
+    assert trans_real.check_for_language is check_for_language_before
+
+
+def test_normalized_get_language_only_applies_inside_its_own_thread():
+    def get_language_in_this_thread():
+        translation.activate("en-us")
+        try:
+            return translation.get_language()
+        finally:
+            translation.deactivate()
+
+    seen_elsewhere = run_overlapping_in_threads(
+        normalized_get_language,
+        inside_both=get_language_in_this_thread,
+    )
+
+    assert seen_elsewhere == "en-us"
+    with normalized_get_language():
+        assert get_language_in_this_thread() == "en-US"
+
+
+def test_simplified_check_for_language_only_applies_inside_its_own_thread(settings):
+    # Django has no translations for a made-up code, so stock Django says no,
+    # but we declare it as one of our languages.
+    settings.LANGUAGES = [*settings.LANGUAGES, ("zz-test", "Test language")]
+
+    seen_elsewhere = run_overlapping_in_threads(
+        simplified_check_for_language,
+        inside_both=lambda: trans_real.check_for_language("zz-test"),
+    )
+
+    assert seen_elsewhere is False
+    with simplified_check_for_language():
+        assert trans_real.check_for_language("zz-test") is True
 
 
 @pytest.fixture

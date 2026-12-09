@@ -23,7 +23,9 @@ for fname in "${STARTUP_FILES[@]}"; do
 done
 
 # Granian recommends containerized apps use the defaults of workers=1, blocking-threads=1.
-# We configure Granian to 1 worker and 1 blocking thread per pod, and let k8s manage the scaling.
+# We run 1 worker per pod and let k8s manage the scaling. The deployment may raise
+# GRANIAN_BLOCKING_THREADS, so request handling must be thread-safe: never mutate
+# module-level state per request.
 #
 # Adjust using these environment variables:
 #   PORT: port to run the app on
