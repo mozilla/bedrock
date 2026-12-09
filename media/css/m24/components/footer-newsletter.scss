@@ -70,14 +70,16 @@ $max-footer-content-width: $content-max;
     }
 
     .moz24-newsletter-image {
-        width: 40px;
+        width: 50px;
+        height: auto;
+        flex-shrink: 0;
         @include bidi(((margin-right, $spacer-md, 0), (margin-left, 0, $spacer-md)));
         margin-bottom: $spacer-md;
 
         @media #{$mq-lg} {
-            @include bidi(((margin-right, $spacer-xl, 0), (margin-left, 0, $spacer-xl)));
+            width: 100px;
+            @include bidi(((margin-right, $spacer-sm, 0), (margin-left, 0, $spacer-sm)));
         }
-
     }
 
     // form
