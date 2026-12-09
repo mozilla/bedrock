@@ -19,7 +19,6 @@ fi
 if [[ "$1" == "--push" ]]; then
     docker/bin/push2dockerhub.sh mozmeao/bedrock_test
     docker/bin/push2dockerhub.sh mozmeao/bedrock_assets
-    docker/bin/push2dockerhub.sh mozmeao/bedrock_code
     docker/bin/push2dockerhub.sh mozmeao/bedrock_build
     docker/bin/push2dockerhub.sh mozmeao/bedrock
 fi
