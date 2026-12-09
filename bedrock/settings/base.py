@@ -758,6 +758,9 @@ ENABLE_CSP_MIDDLEWARE = config("ENABLE_CSP_MIDDLEWARE", default="true", parser=b
 if ENABLE_CSP_MIDDLEWARE:
     MIDDLEWARE.append("bedrock.base.middleware.CSPMiddlewareByPathPrefix")
 
+# A conditionally installed app that deployments enable (not just local dev) must
+# have its flag set in docker/bin/build_staticfiles.sh too, or its static files
+# won't be in the built image.
 INSTALLED_APPS = [
     # Django contrib apps
     "django.contrib.sessions",

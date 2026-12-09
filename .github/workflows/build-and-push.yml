@@ -50,16 +50,6 @@ jobs:
       image_tag: ${{ env.TAG }}
 
     steps:
-      - name: Reclaim disk space
-        run: |
-          sudo rm -rf /home/runner/.rustup
-          sudo rm -rf /usr/local/.ghcup
-          sudo rm -rf /usr/share/swift
-          sudo rm -rf /usr/lib/jvm
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          docker system df
-          df -h
-
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
             persist-credentials: false
@@ -106,6 +96,29 @@ jobs:
            username: ${{ secrets.DOCKERHUB_USERNAME }}
            password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
+      # Stage and prod releases reuse the image main already built, so only a
+      # build needs the extra disk space.
+      - name: Check whether the image already exists
+        id: image-exists
+        timeout-minutes: 5
+        run: |
+          if docker manifest inspect "$ORG/$IMAGE:$LONG_SHA" > /dev/null; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Reclaim disk space
+        if: steps.image-exists.outputs.exists != 'true'
+        run: |
+          sudo rm -rf /home/runner/.rustup
+          sudo rm -rf /usr/local/.ghcup
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/lib/jvm
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          docker system df
+          df -h
+
       - name: Build and push public images to Docker Hub
         run: |
             ./bin/build-release-image.sh --push
@@ -139,7 +152,7 @@ jobs:
         with:
           version: 413.0.0
 
-      - name: Generate hashes and rsync to gs://
+      - name: Extract static files and rsync to gs://
         env:
           LONG_SHA: ${{ needs.build_and_publish_public_images.outputs.long_sha }}
           DEPLOYMENT_REALM: ${{ needs.build_and_publish_public_images.outputs.deployment_realm }}
@@ -148,22 +161,20 @@ jobs:
             TMP_DIR=static-upload
             TMP_DIR_HASHED=static-upload-hashed
 
-            docker run -d --name assets-tmp $ORG/$IMAGE:$LONG_SHA
+            set -o pipefail
 
-            mkdir -p ./$TMP_DIR ./$TMP_DIR_HASHED
+            # The image already holds collectstatic's output, as symlinks (see
+            # build_staticfiles.sh). Resolve them before moving the hashed files out:
+            # those are relative links, and moving one breaks it.
+            docker run --rm $ORG/$IMAGE:$LONG_SHA bash -c "
+              cp -rL static /tmp/$TMP_DIR && mkdir /tmp/$TMP_DIR_HASHED &&
+              bin/move_hashed_staticfiles.py /tmp/$TMP_DIR /tmp/$TMP_DIR_HASHED >&2 &&
+              tar -cf - -C /tmp $TMP_DIR $TMP_DIR_HASHED" | tar -xf -
 
-            docker exec assets-tmp docker/bin/build_staticfiles.sh --nolink
-            docker exec assets-tmp mkdir -p /app/static-upload-hashed
-            docker exec assets-tmp bin/move_hashed_staticfiles.py /app/static /app/static-upload-hashed
-
-            docker cp assets-tmp:app/static/ ./$TMP_DIR/
-            docker cp assets-tmp:app/static-upload-hashed ./$TMP_DIR_HASHED/
-
-            gsutil -m rsync -r ./$TMP_DIR_HASHED/* gs://$APP-$DEPLOYMENT_REALM-$DEPLOYMENT_ENV-media/media/
-            gsutil -m rsync -r ./$TMP_DIR/* gs://$APP-$DEPLOYMENT_REALM-$DEPLOYMENT_ENV-media/media/
+            # -c compares checksums instead of mtimes of freshly extracted files.
+            gsutil -m rsync -c -r ./$TMP_DIR_HASHED gs://$APP-$DEPLOYMENT_REALM-$DEPLOYMENT_ENV-media/media/
+            gsutil -m rsync -c -r ./$TMP_DIR gs://$APP-$DEPLOYMENT_REALM-$DEPLOYMENT_ENV-media/media/
             rm -rf ./$TMP_DIR/ ./$TMP_DIR_HASHED/
-            docker kill assets-tmp
-            docker rm assets-tmp
 
 
   push_image_to_gar:
@@ -188,11 +199,13 @@ jobs:
            username: oauth2accesstoken
            password: ${{ steps.gcp_auth.outputs.access_token }}
 
+      # Copies registry to registry: blobs GAR already holds are skipped, and the
+      # rest stream through the runner without being stored or unpacked.
       - name: Add deployment tag to existing image and push to GAR
         env:
           LONG_SHA: ${{ needs.build_and_publish_public_images.outputs.long_sha }}
           IMAGE_TAG: ${{ needs.build_and_publish_public_images.outputs.image_tag }}
         run: |-
-             docker pull $ORG/$IMAGE:$LONG_SHA
-             docker tag $ORG/$IMAGE:$LONG_SHA $GAR_LOCATION-docker.pkg.dev/$GCP_PROJECT_ID/$GAR_REPOSITORY/$IMAGE:$IMAGE_TAG
-             docker push $GAR_LOCATION-docker.pkg.dev/$GCP_PROJECT_ID/$GAR_REPOSITORY/$IMAGE:$IMAGE_TAG
+             docker buildx imagetools create --prefer-index=false \
+               --tag $GAR_LOCATION-docker.pkg.dev/$GCP_PROJECT_ID/$GAR_REPOSITORY/$IMAGE:$IMAGE_TAG \
+               $ORG/$IMAGE:$LONG_SHA

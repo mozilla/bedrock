@@ -38,7 +38,6 @@ services:
       cache_from:
         - mozmeao/bedrock_build:latest
         - mozmeao/bedrock_assets:latest
-        - mozmeao/bedrock_code:latest
         - mozmeao/bedrock_test:latest
       cache_to:
         - type=inline
@@ -158,7 +157,6 @@ services:
       cache_from:
         - mozmeao/bedrock_build:latest
         - mozmeao/bedrock_assets:latest
-        - mozmeao/bedrock_code:latest
         - mozmeao/bedrock:latest
       cache_to:
         - type=inline
@@ -204,20 +202,6 @@ services:
       cache_to:
         - type=inline
     image: mozmeao/bedrock_build:${GIT_COMMIT:-latest}
-    platform: linux/amd64
-
-  app-base:
-    build:
-      context: .
-      target: app-base
-      args:
-        APT_REFRESH_WEEK: ${APT_REFRESH_WEEK:-local}
-      cache_from:
-        - mozmeao/bedrock_build:latest
-        - mozmeao/bedrock_code:latest
-      cache_to:
-        - type=inline
-    image: mozmeao/bedrock_code:${GIT_COMMIT:-latest}
     platform: linux/amd64
 
   # Python dependency management

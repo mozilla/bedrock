@@ -7,7 +7,7 @@ set -ex
 
 source docker/bin/set_git_env_vars.sh
 
-if docker pull "$DEPLOYMENT_DOCKER_IMAGE"; then
+if docker manifest inspect "$DEPLOYMENT_DOCKER_IMAGE" > /dev/null; then
     echo "image already exists, skipping the build"
 else
     make clean build-ci
@@ -19,7 +19,6 @@ fi
 if [[ "$1" == "--push" ]]; then
     docker/bin/push2dockerhub.sh mozmeao/bedrock_test
     docker/bin/push2dockerhub.sh mozmeao/bedrock_assets
-    docker/bin/push2dockerhub.sh mozmeao/bedrock_code
     docker/bin/push2dockerhub.sh mozmeao/bedrock_build
     docker/bin/push2dockerhub.sh mozmeao/bedrock
 fi
