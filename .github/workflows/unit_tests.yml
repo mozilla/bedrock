@@ -37,6 +37,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: "Restore the test database template"
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test_db_cache
+          key: test-db-${{ hashFiles('bedrock/**/migrations/*.py', 'lib/**/migrations/*.py', 'uv.lock', 'bedrock/settings/*.py', 'bin/build-test-db-template.py') }}
       # The PostgreSQL step below reuses the image built by this step,
       # so the Docker image is built only once per workflow run.
       - name: "Run Python tests (on Docker, SQLite)"
@@ -45,7 +50,13 @@ jobs:
           GIT_COMMIT: ${{ github.sha }}
         run: |
           export APT_REFRESH_WEEK="$(date -u +%G-%V)"
-          make clean test-image
+          make clean build
+          # The container runs as webdev, so it needs write access to build the template on a miss.
+          mkdir -p test_db_cache && chmod 777 test_db_cache
+          docker compose run \
+              -v "$PWD/test_db_cache:/app/test_db_cache" \
+              -e TEST_DB_TEMPLATE=/app/test_db_cache/bedrock-test.sqlite3 \
+              test-image
           CONTAINER_ID=$(docker ps -alq)
           docker cp $CONTAINER_ID:/app/python_coverage .
         timeout-minutes: 60
