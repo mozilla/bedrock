@@ -40,7 +40,11 @@ jobs:
       # The PostgreSQL step below reuses the image built by this step,
       # so the Docker image is built only once per workflow run.
       - name: "Run Python tests (on Docker, SQLite)"
+        # GIT_COMMIT and APT_REFRESH_WEEK become build args; see the Dockerfile.
+        env:
+          GIT_COMMIT: ${{ github.sha }}
         run: |
+          export APT_REFRESH_WEEK="$(date -u +%G-%V)"
           make clean test-image
           CONTAINER_ID=$(docker ps -alq)
           docker cp $CONTAINER_ID:/app/python_coverage .
@@ -49,6 +53,8 @@ jobs:
         if: >-
           github.event_name != 'pull_request' ||
           contains(github.event.pull_request.body, '[ci:postgres]')
+        env:
+          GIT_COMMIT: ${{ github.sha }}
         run: |
           make test-image-postgres
         timeout-minutes: 60
