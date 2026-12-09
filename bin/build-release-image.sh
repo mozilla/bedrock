@@ -7,7 +7,7 @@ set -ex
 
 source docker/bin/set_git_env_vars.sh
 
-if docker pull "$DEPLOYMENT_DOCKER_IMAGE"; then
+if docker manifest inspect "$DEPLOYMENT_DOCKER_IMAGE" > /dev/null; then
     echo "image already exists, skipping the build"
 else
     make clean build-ci
