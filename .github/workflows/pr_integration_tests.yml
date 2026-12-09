@@ -53,7 +53,7 @@ jobs:
           BASE_REPO: ${{ github.repository }}
           AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
         run: |
-          skip_paths='^(docs/|\.github/|tests/(unit|redirects)/|[^/]+\.md$|LICENSE$)'
+          skip_paths='^(docs/|\.github/|tests/(unit|redirects)/|[^/]+\.md$|LICENSE$|license_header/)'
           this_workflow='^\.github/workflows/pr_integration_tests\.yml$'
           if [ "$EVENT_NAME" = "pull_request" ] && { [ "$HEAD_REPO" != "$BASE_REPO" ] || [ "$AUTHOR_TYPE" = "Bot" ]; }; then
             echo "This PR comes from a fork or a bot, so the tests run in the merge queue instead."
