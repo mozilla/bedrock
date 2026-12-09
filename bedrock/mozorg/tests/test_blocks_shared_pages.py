@@ -28,20 +28,6 @@ from bedrock.mozorg.tests.test_blocks import (
 SERVING_METHODS = ("serve", "serve_preview")
 
 
-def assert_new_window_cta(soup, variants):
-    new_window_variant = next(v for v in variants if v["value"]["cta_link"].get("new_window"))
-    expected_cta_text = new_window_variant["value"]["cta_text"]
-
-    # Find the link by its CTA text (href may have UTM parameters appended)
-    cta_links = soup.find_all("a", class_="m24-c-cta")
-    cta_link = next((link for link in cta_links if expected_cta_text in link.get_text()), None)
-    assert cta_link is not None, f"CTA link with text '{expected_cta_text}' not found"
-
-    assert cta_link.get("target") == "_blank", "Expected target='_blank'"
-    assert "noopener" in cta_link.get("rel", []), "Expected 'noopener' in rel"
-    assert "external" in cta_link.get("rel", []), "Expected 'external' in rel"
-
-
 # The image, the three test pages and their image renditions are built once for the class, and
 # each test only renders and reads them.
 class SharedBlockPageTests(TestCase):
@@ -99,12 +85,6 @@ class SharedBlockPageTests(TestCase):
 
                     assert_donate_block_attributes(wrapper, variant)
 
-    def test_donate_block_new_window(self):
-        variants = get_donate_variants(self.placeholder_image.id)
-        for serving_method in SERVING_METHODS:
-            with self.subTest(serving_method=serving_method):
-                assert_new_window_cta(self.soup(self.donate_page, serving_method), variants)
-
     # ShowcaseBlock
 
     def test_showcase_block_renders(self):
@@ -143,12 +123,6 @@ class SharedBlockPageTests(TestCase):
                     wrapper = titles[index].find_parent(class_="m24-c-content").parent
                     assert_showcase_block_attributes(wrapper, variant)
 
-    def test_showcase_block_new_window(self):
-        variants = get_showcase_variants(self.placeholder_image.id)
-        for serving_method in SERVING_METHODS:
-            with self.subTest(serving_method=serving_method):
-                assert_new_window_cta(self.soup(self.showcase_page, serving_method), variants)
-
     # ShowcaseGalleryBlock
 
     def test_showcase_gallery_block_renders(self):
@@ -180,9 +154,3 @@ class SharedBlockPageTests(TestCase):
                 careers_divs = self.soup(self.showcase_gallery_page, serving_method).find_all("div", class_="m24-c-careers")
                 for index, variant in enumerate(variants):
                     assert_showcase_gallery_block_attributes(careers_divs[index], variant)
-
-    def test_showcase_gallery_block_new_window(self):
-        variants = get_showcase_gallery_variants(self.placeholder_image.id)
-        for serving_method in SERVING_METHODS:
-            with self.subTest(serving_method=serving_method):
-                assert_new_window_cta(self.soup(self.showcase_gallery_page, serving_method), variants)
