@@ -1,0 +1,174 @@
+# Runs the integration tests on every PR against a container built from the PR itself, so they
+# catch problems before merge without needing a deployed environment. The post-merge runs against
+# dev, stage and prod (integration_tests.yml) are unchanged.
+
+name: PR integration tests
+concurrency:
+  # Only PR runs share a group, so a new push cancels the PR's previous run. Merge queue runs each
+  # get their own group and always finish.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+run-name: "PR integration tests for ${{ github.head_ref || github.ref_name }}"
+# No paths filter here: the job must always report so it can be a required check.
+# The "Check for relevant changes" step skips the expensive steps when nothing relevant changed.
+on:
+  pull_request:
+    branches:
+      - main
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-integration-tests:
+    name: PR integration tests
+    if: github.repository == 'mozilla/bedrock'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+      BASE_URL: http://localhost:8000
+      PLAYWRIGHT_BASE_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # Skips the rest of the job in two cases:
+      # - The PR comes from a fork or a bot, such as Dependabot. Only people with write access can
+      #   push branches to this repo, so a same-repo PR from a person is the team's. Each run loads
+      #   the production GTM container, and Dependabot opens and rebases PRs often, so those PRs
+      #   are tested in the merge queue instead, once per merge. Anyone on the team can also start
+      #   a run on any branch with workflow_dispatch.
+      # - Every changed file is in a path that can't change what the site serves or how these
+      #   tests run. Anything else, including a path added to the repo later, runs the tests.
+      - name: Check for relevant changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        run: |
+          skip_paths='^(docs/|\.github/|tests/(unit|redirects)/|[^/]+\.md$|LICENSE$)'
+          this_workflow='^\.github/workflows/pr_integration_tests\.yml$'
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$HEAD_REPO" != "$BASE_REPO" ] || [ "$AUTHOR_TYPE" = "Bot" ]; }; then
+            echo "This PR comes from a fork or a bot, so the tests run in the merge queue instead."
+            echo "run_tests=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BASE_SHA" ]; then
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          changed_files=$(git diff --name-only --no-renames "$BASE_SHA" HEAD)
+          if grep -qvE "$skip_paths" <<< "$changed_files" || grep -qE "$this_workflow" <<< "$changed_files"; then
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only docs, GitHub config or unrelated test files changed; skipping."
+            echo "run_tests=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The pulled images are the build cache (see docker-compose.yml); a failed pull only means
+      # an uncached build. The release image already carries the app-base layers, so only the two
+      # stages it copies from need their own images. bin/docker-compose.sh sets GIT_COMMIT and
+      # APT_REFRESH_WEEK for the build.
+      - name: Pull previous images to use as build cache
+        if: steps.changes.outputs.run_tests == 'true'
+        run: |
+          cp .env-dist .env
+          GIT_COMMIT= docker compose pull --ignore-pull-failures release builder assets
+      - name: Build the release image
+        if: steps.changes.outputs.run_tests == 'true'
+        run: bin/docker-compose.sh build release
+
+      # - The startup marker files are normally written by the supervisor's update jobs. The image
+      #   already holds the database and translations from its build, so they only need to exist.
+      # - GTM is on in deployed environments and the analytics specs depend on it. Test traffic is
+      #   marked with `automation=true`.
+      # - WebKit upgrades http://localhost requests under `upgrade-insecure-requests`, so no
+      #   scripts load over plain http without CSP_UPGRADE_INSECURE_REQUESTS=False.
+      - name: Start the release container
+        if: steps.changes.outputs.run_tests == 'true'
+        run: |
+          docker run -d \
+            --name bedrock \
+            -p 8000:8000 \
+            -e DEBUG=False \
+            -e DEV=False \
+            -e ALLOWED_HOSTS='*' \
+            -e GTM_CONTAINER_ID=GTM-MW3R8V \
+            -e CSP_UPGRADE_INSECURE_REQUESTS=False \
+            "mozmeao/bedrock:$(git rev-parse HEAD)" \
+            sh -c 'touch data/last-run-update_locales data/last-run-download_database && exec bin/run-prod.sh'
+      - name: Wait for the server
+        id: server
+        if: steps.changes.outputs.run_tests == 'true'
+        run: timeout 120 bash -c 'until curl -sf http://localhost:8000/healthz/; do sleep 2; done'
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        if: steps.changes.outputs.run_tests == 'true'
+        with:
+          # Keep in sync with the `ghcr.io/astral-sh/uv` image in `Dockerfile`
+          version: 0.13.5
+          python-version: 3.13
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install Python dependencies
+        if: steps.changes.outputs.run_tests == 'true'
+        run: uv sync --locked --no-default-groups --group dev
+      - name: Run headless tests
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        env:
+          MARK_EXPRESSION: headless
+          PYTEST_PROCESSES: 4
+        run: bin/integration_tests/run_integration_tests.sh
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/playwright/package-lock.json
+      # Browser cache keyed on the runner's distro release; see integration_tests.yml for why.
+      - name: Record the runner image
+        id: runner-image
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: echo "os=${ImageOS}" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright browsers
+        id: playwright-cache
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ steps.runner-image.outputs.os }}-${{ hashFiles('tests/playwright/package-lock.json') }}
+      - name: Install Playwright dependencies
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: cd tests/playwright && npm ci && npm run install-deps
+      - name: Save Playwright browsers
+        if: ${{ !cancelled() && steps.server.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
+      - name: Run Playwright tests
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: cd tests/playwright && npm run integration-tests
+
+      - name: Show the server log
+        if: ${{ failure() && steps.changes.outputs.run_tests == 'true' }}
+        run: docker logs bedrock 2>&1 | tail -200
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.changes.outputs.run_tests == 'true' }}
+        with:
+          name: pr-integration-test-results-${{ github.run_id }}
+          path: |
+            tests/playwright/test-results/
+            tests/results/
+          if-no-files-found: ignore # this avoids a false "Warning" if there were no issues
+          retention-days: 30
