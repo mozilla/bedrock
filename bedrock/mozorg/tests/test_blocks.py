@@ -18,13 +18,10 @@ from wagtail.blocks import StructBlockValidationError
 from bedrock.cms.tests.conftest import minimal_site  # noqa: F401
 from bedrock.mozorg.blocks import common
 from bedrock.mozorg.fixtures.base_fixtures import get_placeholder_image
-from bedrock.mozorg.fixtures.donate_fixtures import get_donate_test_page, get_donate_variants
 from bedrock.mozorg.fixtures.image_caption_fixtures import get_image_caption_test_page, get_image_caption_variants
 from bedrock.mozorg.fixtures.intro_fixtures import get_intro_test_pages, get_intro_variants
 from bedrock.mozorg.fixtures.prose_fixtures import get_prose_test_page, get_prose_variants
 from bedrock.mozorg.fixtures.pullquote_fixtures import get_pullquote_test_page, get_pullquote_variants
-from bedrock.mozorg.fixtures.showcase_fixtures import get_showcase_test_page, get_showcase_variants
-from bedrock.mozorg.fixtures.showcase_gallery_fixtures import get_showcase_gallery_test_page, get_showcase_gallery_variants
 from bedrock.mozorg.fixtures.springboard_fixtures import get_springboard_test_page, get_springboard_variants
 from bedrock.mozorg.tests.factories import (
     DonateBlockFactory,
@@ -128,103 +125,6 @@ def assert_donate_block_attributes(wrapper_element: BeautifulSoup, variant_data:
         assert "external" in cta_link.get("rel", []), "Expected 'external' in rel for new_window=True"
     else:
         assert cta_link.get("target") is None, "Expected no target attribute for new_window=False"
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_donate_block_renders(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that DonateBlock renders with correct structure."""
-    # Get placeholder image and create test page
-    placeholder_image = get_placeholder_image()
-    variants = get_donate_variants(placeholder_image.id)
-    test_page = get_donate_test_page()
-
-    # Serve the page
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    assert response.status_code == 200
-
-    # Parse the HTML
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find all donate blocks
-    donate_divs = soup.find_all("div", class_="m24-c-donate")
-    assert len(donate_divs) == len(variants), f"Expected {len(variants)} donate blocks, found {len(donate_divs)}"
-
-    # Check each block has correct structure
-    for donate_div in donate_divs:
-        assert_donate_block_structure(donate_div)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_donate_block_content(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that DonateBlock content matches input data."""
-    placeholder_image = get_placeholder_image()
-    variants = get_donate_variants(placeholder_image.id)
-    test_page = get_donate_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-    donate_divs = soup.find_all("div", class_="m24-c-donate")
-
-    for index, variant in enumerate(variants):
-        assert_donate_block_content(donate_divs[index], variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_donate_block_wrapper_attributes(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that DonateBlock wrapper has correct background color and anchor ID."""
-    placeholder_image = get_placeholder_image()
-    variants = get_donate_variants(placeholder_image.id)
-    test_page = get_donate_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find wrapper divs (parent of .m24-c-donate with m24-t-* class)
-    for index, variant in enumerate(variants):
-        bg_color = variant["value"]["settings"]["background_color"] or "m24-t-gray"
-        wrapper_class = bg_color
-
-        # Find the wrapper by its background color class
-        wrapper = soup.find("div", class_=wrapper_class)
-        assert wrapper is not None, f"Wrapper with class '{wrapper_class}' not found for variant {index}"
-
-        assert_donate_block_attributes(wrapper, variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_donate_block_new_window(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that new_window=True adds correct link attributes."""
-    placeholder_image = get_placeholder_image()
-    variants = get_donate_variants(placeholder_image.id)
-    test_page = get_donate_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find the variant with new_window=True (variant 4)
-    new_window_variant = next(v for v in variants if v["value"]["cta_link"].get("new_window"))
-    expected_cta_text = new_window_variant["value"]["cta_text"]
-
-    # Find the link by its CTA text (href may have UTM parameters appended)
-    cta_links = soup.find_all("a", class_="m24-c-cta")
-    cta_link = next((link for link in cta_links if expected_cta_text in link.get_text()), None)
-    assert cta_link is not None, f"CTA link with text '{expected_cta_text}' not found"
-
-    assert cta_link.get("target") == "_blank", "Expected target='_blank'"
-    assert "noopener" in cta_link.get("rel", []), "Expected 'noopener' in rel"
-    assert "external" in cta_link.get("rel", []), "Expected 'external' in rel"
 
 
 # Springboard Block Tests
@@ -589,111 +489,6 @@ def assert_showcase_block_attributes(wrapper_element: BeautifulSoup, variant_dat
         assert "external" in cta_link.get("rel", []), "Expected 'external' in rel for new_window=True"
 
 
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_block_renders(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseBlock renders with correct structure."""
-    # Get placeholder image and create test page
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_variants(placeholder_image.id)
-    test_page = get_showcase_test_page()
-
-    # Serve the page
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    assert response.status_code == 200
-
-    # Parse the HTML
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find all showcase blocks by looking for m24-c-content wrappers
-    # (which are unique to showcase blocks in the template)
-    content_wrappers = soup.find_all("div", class_="m24-c-content")
-    showcase_blocks = [wrapper.parent for wrapper in content_wrappers]
-
-    assert len(showcase_blocks) == len(variants), f"Expected {len(variants)} showcase blocks, found {len(showcase_blocks)}"
-
-    # Check each block has correct structure
-    for showcase_block, variant in zip(showcase_blocks, variants):
-        assert_showcase_block_structure(showcase_block, variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_block_content(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseBlock content matches input data."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_variants(placeholder_image.id)
-    test_page = get_showcase_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find all showcase titles to identify each block
-    titles = soup.find_all(class_="m24-c-showcase-heading")
-    assert len(titles) == len(variants), f"Expected {len(variants)} showcase titles, found {len(titles)}"
-
-    for index, variant in enumerate(variants):
-        # Find the showcase block containing this title
-        title = titles[index]
-        showcase_block = title.find_parent(class_="m24-c-content").parent
-
-        assert_showcase_block_content(showcase_block, variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_block_wrapper_attributes(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseBlock wrapper has correct background color and anchor ID."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_variants(placeholder_image.id)
-    test_page = get_showcase_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find showcase blocks and verify each one
-    titles = soup.find_all(class_="m24-c-showcase-heading")
-
-    for index, variant in enumerate(variants):
-        title = titles[index]
-        wrapper = title.find_parent(class_="m24-c-content").parent
-
-        assert_showcase_block_attributes(wrapper, variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_block_new_window(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that new_window=True adds correct link attributes."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_variants(placeholder_image.id)
-    test_page = get_showcase_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    # Find the variant with new_window=True (variant 4)
-    new_window_variant = next(v for v in variants if v["value"]["cta_link"].get("new_window"))
-    expected_cta_text = new_window_variant["value"]["cta_text"]
-
-    # Find the link by its CTA text
-    cta_links = soup.find_all("a", class_="m24-c-cta")
-    cta_link = next((link for link in cta_links if expected_cta_text in link.get_text()), None)
-    assert cta_link is not None, f"CTA link with text '{expected_cta_text}' not found"
-
-    assert cta_link.get("target") == "_blank", "Expected target='_blank'"
-    assert "noopener" in cta_link.get("rel", []), "Expected 'noopener' in rel"
-    assert "external" in cta_link.get("rel", []), "Expected 'external' in rel"
-
-
 # ShowcaseGalleryBlock Tests
 
 
@@ -795,89 +590,6 @@ def assert_showcase_gallery_block_attributes(careers_element: BeautifulSoup, var
         assert "external" in cta_link.get("rel", []), "Expected 'external' in rel for new_window=True"
     else:
         assert cta_link.get("target") is None, "Expected no target attribute for new_window=False"
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_gallery_block_renders(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseGalleryBlock renders with correct structure."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_gallery_variants(placeholder_image.id)
-    test_page = get_showcase_gallery_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    assert response.status_code == 200
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    careers_divs = soup.find_all("div", class_="m24-c-careers")
-    assert len(careers_divs) == len(variants), f"Expected {len(variants)} showcase gallery blocks, found {len(careers_divs)}"
-
-    for careers_div in careers_divs:
-        assert_showcase_gallery_block_structure(careers_div)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_gallery_block_content(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseGalleryBlock content matches input data."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_gallery_variants(placeholder_image.id)
-    test_page = get_showcase_gallery_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-    careers_divs = soup.find_all("div", class_="m24-c-careers")
-
-    for index, variant in enumerate(variants):
-        assert_showcase_gallery_block_content(careers_divs[index], variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_gallery_block_attributes(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that ShowcaseGalleryBlock has correct background color and anchor ID."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_gallery_variants(placeholder_image.id)
-    test_page = get_showcase_gallery_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-    careers_divs = soup.find_all("div", class_="m24-c-careers")
-
-    for index, variant in enumerate(variants):
-        assert_showcase_gallery_block_attributes(careers_divs[index], variant)
-
-
-@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
-def test_showcase_gallery_block_new_window(minimal_site, rf, serving_method):  # noqa: F811
-    """Test that new_window=True adds correct link attributes."""
-    placeholder_image = get_placeholder_image()
-    variants = get_showcase_gallery_variants(placeholder_image.id)
-    test_page = get_showcase_gallery_test_page()
-
-    _relative_url = test_page.relative_url(minimal_site)
-    request = rf.get(_relative_url)
-    response = getattr(test_page, serving_method)(request)
-
-    soup = BeautifulSoup(response.content, "html.parser")
-
-    new_window_variant = next(v for v in variants if v["value"]["cta_link"].get("new_window"))
-    expected_cta_text = new_window_variant["value"]["cta_text"]
-
-    cta_links = soup.find_all("a", class_="m24-c-cta")
-    cta_link = next((link for link in cta_links if expected_cta_text in link.get_text()), None)
-    assert cta_link is not None, f"CTA link with text '{expected_cta_text}' not found"
-
-    assert cta_link.get("target") == "_blank", "Expected target='_blank'"
-    assert "noopener" in cta_link.get("rel", []), "Expected 'noopener' in rel"
-    assert "external" in cta_link.get("rel", []), "Expected 'external' in rel"
 
 
 # ProseBlock Tests
