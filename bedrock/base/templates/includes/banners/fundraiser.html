@@ -42,6 +42,38 @@
   {% endif %}
 
   {% set banner_link = 'https://www.mozillafoundation.org/?form=26-eoy-org-fs' %}
+{% elif show_general %}
+  {% if LANG =="de" %}
+    {% set banner_title = 'Spende bis 31. Dez. an die Mozilla Foundation' %}
+    {% set banner_tagline = 'Deine Spende an die Mozilla Foundation stärkt bessere Tech-Alternativen und eine digitale Zukunft, die allen Menschen dient.' %}
+    {% set banner_button = 'Spenden' %}
+  {% elif LANG == "es-ES" %}
+    {% set banner_title = 'Haz una donación a la Fundación Mozilla antes del 31 de diciembre' %}
+    {% set banner_tagline = 'Tu donación a la Fundación Mozilla contribuye a dar forma al futuro. Dona y ayúdanos a apoyar una tecnología al servicio de todas las personas.' %}
+    {% set banner_button = 'Dona' %}
+  {% elif LANG.startswith('es-') %}
+    {% set banner_title = 'Dona a la Fundación Mozilla antes del 31/dic' %}
+    {% set banner_tagline = 'Tu aportación a la Fundación Mozilla ayuda a conformar el futuro. Dona hoy y construyamos un futuro de tecnología al servicio de todos.' %}
+    {% set banner_button = 'Dona' %}
+  {% elif LANG == "fr" %}
+    {% set banner_title = 'Faites un don à la Fondation Mozilla avant le 31/12' %}
+    {% set banner_tagline = 'Donner à la Fondation Mozilla, c’est pouvoir choisir un avenir. Un avenir où la technologie est au service de chacune et chacun.' %}
+    {% set banner_button = 'Faites un don' %}
+  {% elif LANG.startswith('pt-') %}
+    {% set banner_title = 'Doe para a Fundação Mozilla até 31 de dezembro' %}
+    {% set banner_tagline = 'Com sua doação à Fundação Mozilla, você ajuda a construir um futuro em que a tecnologia atenda às necessidades de todas as pessoas.' %}
+    {% set banner_button = 'Doe agora' %}
+  {% elif LANG == "nl" %}
+    {% set banner_title = 'Doneer uiterlijk 31 dec. aan de Mozilla Foundation' %}
+    {% set banner_tagline = 'Jouw donatie aan de Mozilla Foundation helpt vorm te geven aan wat hierna komt. Doneer nu en bouw mee aan een toekomst waarin technologie iedereen vooruithelpt.' %}
+    {% set banner_button = 'Doneer' %}
+  {% else %}
+    {% set banner_title = 'Donate to Mozilla Foundation by December 31' %}
+    {% set banner_tagline = 'Your gift to Mozilla Foundation helps shape what comes next. Donate now and help build a future where technology works for everyone.' %}
+    {% set banner_button = 'Donate' %}
+  {% endif %}
+
+  {% set banner_link = 'https://www.mozillafoundation.org/?form=26-eoy-org-genlg' %}
 {% else %}
   {% if LANG =="de" %}
     {% set banner_title = 'Jetzt an die Mozilla Foundation spenden' %}
