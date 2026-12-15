@@ -54,7 +54,7 @@ def test_final_stretch_banner(minimal_site, rf):  # noqa: F811
 def test_general_banner_shows_and_hides_pencil(minimal_site, rf):  # noqa: F811
     soup = render_homepage(minimal_site, rf, general=True, pencil=True)
 
-    assert soup.select_one(".c-banner-button")["href"] == "https://www.mozillafoundation.org/?form=26-eoy-org-genlg"
+    assert soup.select_one(".c-banner-button")["href"] == "https://www.mozillafoundation.org/?form=26-eoy-org-gen"
     assert soup.select_one(".m24-pencil-banner") is None
 
 
@@ -63,7 +63,7 @@ def test_general_banner_shows_and_hides_pencil(minimal_site, rf):  # noqa: F811
     [
         ({"giving_tuesday": True, "final_stretch": True}, "26-eoy-org-fs"),
         ({"general": True, "final_stretch": True}, "26-eoy-org-fs"),
-        ({"giving_tuesday": True, "general": True}, "26-eoy-org-genlg"),
+        ({"giving_tuesday": True, "general": True}, "26-eoy-org-gen"),
     ],
 )
 def test_later_phase_wins_when_large_switches_overlap(minimal_site, rf, switches, form):  # noqa: F811
