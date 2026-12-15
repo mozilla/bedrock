@@ -30,14 +30,50 @@ Prefer snake_case for functions, `CamelCase` for Django classes, and descriptive
 JavaScript follows the ESLint + Prettier ruleset with `const`/`let`; run `npm run format` before committing.
 Sass in `media/css/` keeps the existing block–element naming    pattern.
 
+## Writing Code for the Next Reader
+
+Code here is read far more often than it is written. Optimise every change for the person who opens the file months from now with no context — favour fewer, clearer lines over clever or defensive ones.
+
+**Function and method names start with a verb, and the verb tells a query from a command.** A reader should know from the name alone whether calling it can change anything. A function that only reads its arguments and returns something derived from them is a query: `get_` (`get_youtube_video_id`), `is_`/`has_` for a boolean, `build_` for a new unsaved object. A function that changes state — writes to the database or storage, calls a network service, mutates its arguments or a shared object such as the request — names that action: `create_`, `get_or_create_`, `download_`, `save_`, `set_`, `start_`. Never give a state-changing function a query's name: `poster_image(value)` that downloads and stores a thumbnail should be `get_or_create_poster(value)`. Framework hooks (`clean`, `save`, `get_context`) keep the names the framework calls them by.
+
+**Don't fragment linear logic into many small helpers.** A reader should be able to follow the logic from the code entity that orchestrates it. Functions should have simple and explicit contracts, perform specialized actions and return meaningful objects. By following the main entry point, the reader should be able to glance at the key actions involved in the logic by reading the functions that get called and the objects exchanged by them.
+
+**Avoid arguments that significantly change a method's behaviour.** When one caller needs a shared method to behave differently, consider adding a new method with a name that makes it explicit that it is a different use case. If a docstring has to explain what shape an argument takes or what it overrides, the argument is in the wrong place. When in doubt about fragmenting the logic into too many small methods or keeping everything together in a long one with multiple conditions, evaluate if the code can be read in logical units grouped by use cases and context.
+
+**Prefer returning a single value in methods.** A function should return a single value described by its name. Only return tuples when the values compose a logical unit that is only used as such. Prefer `NamedTuple`s when returning multiple values.
+
+**Add type annotations.** Functions and methods you add or change get parameter and return type annotations. Leave untouched signatures alone.
+
 ## Testing Guidelines
 
 Pytest expects files named `test_<feature>.py` beside code or in `tests/unit/` or `tests/functional/`.
 Use markers such as `cdn`, `download`, or `headless` to scope runs (e.g., `pytest -m "not cdn"`). `npm run jasmine` rebuilds assets via `webpack.test.config.js` and runs front-end unit coverage. `make test` is the containerized umbrella; browser flows in `tests/playwright/` require QA coordination before extending.
 
+**Values being asserted are explicit.** Keep `assert` statements relatively simple. If the expected or actual value involves a long or complex calculation, then extract it into a variable above the assertion. There must be enough context to easily understand what an expected value represents. Prefer multiple assertions over a single assertion on an iterable, except for iterables with simple elements, like literals or well named variables.
+
+**Tests go where the code's tests already are.** Look for test files that already exist for that code. Don't start a per-feature test file. Before adding an end-to-end test, check whether an existing unit test already covers it.
+
+**A test that something is left out first shows it exists.** Assert the precondition (the page exists and is live, or is listed before the change) before asserting it's excluded, so the test can't pass on an empty fixture.
+
+**Follow "Writing Code for the Next Reader" for test helpers.** In particular, the rules about functions: function and method names start with a verb; functions should have simple and explicit contracts, perform specialized actions and return meaningful objects; a function should return a single value described by its name.
+
+**It must be obvious what use case a test parameter represents.** Do not fragment fixtures into small helpers if it obscures the end test entity. Fixtures and helper functions which represent objects must name that type of object, rather than just the state it is in.
+
+**Use BeautifulSoup for HTML parsing rather than regex.** When parsing HTML in tests, use the `BeautifulSoup` package rather than regex or basic string parsing (e.g. `rsplit`). Additionally, prefer `BeautifulSoup`'s `select_one` and `select` functions over `find`.
+
 ## Workflow guidelines
 
 When working on a feature or fix, work on a dedicated branch whose name is prefixed with the relevant issue number (or nothing) and then is a kebab-cased short term for the branch. Ask for the issue ID and a short summary, turning "12345" and "Amend CSS shadows for nav" to "12345--amend-css-shadows-for-nav". Use the Issue ID to generate a URL for it (<https://github.com/mozmeao/bedrock/issues/ISSUE_ID>) and see if the descroption helps you work on the task. Always offer to run the tests after the work appears to be complete.
+
+## Writing Prose
+
+Applies to everything written for a person: replies, PR descriptions and comments, tickets, docstrings. A reader should understand each sentence on the first pass.
+
+**Don't stack possessives or relative clauses on one subject.** "Wagtail's page chooser's own form, which the listing reuses, rejects it" makes the reader unwind three layers before reaching the verb. Name the thing, then say what it does, one fact per sentence: "The listing reuses Wagtail's page chooser form. That form rejects it." Never use "own" to tell two things apart ("the intro's own element", "Wagtail's own Usage count"); name the specific thing instead ("the `.m24-c-intro` element", "the Usage count Wagtail shows on the image").
+
+**Say what changes, objectively.** Describe what the code now does differently ("pages without translations no longer get hreflang links"), not the qualities of the change ("cleaner hreflang handling").
+
+**The comment states facts about this code, not abstract intentions.** A comment that could come from a design document ("A choice the editor makes is theirs to keep") may not specify anything a reader can act on or infer about the rules on the code. Replace it with what the code does, or what breaks without it — "Once the editor has made a choice, unticking the subtree box must not revert it."
 
 ## Commit & Pull Request Guidelines
 
@@ -128,6 +164,8 @@ mozmeao/springfield#1813, fixing the issue pointed out by <comment URL>".
 - One step per thing to verify, phrased as a check — "Check an error displays when two blocks
   disagree on sample rate", not "set two blocks to different rates → save is rejected, error
   names both blocks". `- [ ]` checkboxes where the reviewer is working through a list.
+- Run every command and load every URL you put under Testing before listing it, and name
+  where its result shows up. An unchecked step costs the reviewer more than a missing one.
 - Ask plainly for a close look when you want one: "Look at this one pretty closely please, it
   changes the thanks page."
 
@@ -204,3 +242,4 @@ Conventions for the m24 blocks in `bedrock/mozorg/blocks/common.py`, with templa
 ## LLM assistance
 
 * When committing code, do not list the LLM as a co-author - it is a tool, not a developer. All code committed is the responsibility of the human developer using the LLM. This is in line with <https://firefox-source-docs.mozilla.org/contributing/ai-coding.html>
+* When an agent posts replies to PR review comments on GitHub, prefix each reply with its name - eg `Claude: ` or `Copilot: `.
