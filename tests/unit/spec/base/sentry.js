@@ -9,6 +9,8 @@
  * Sinon docs: http://sinonjs.org/docs/
  */
 
+import { getClient, getCurrentScope } from '@sentry/browser';
+
 import SentryConsent from '../../../../media/js/base/sentry-consent.es6';
 
 describe('sentry-consent.es6.js', function () {
@@ -118,6 +120,44 @@ describe('sentry-consent.es6.js', function () {
 
             SentryConsent.init();
             expect(SentryConsent.initClient).not.toHaveBeenCalled();
+        });
+    });
+
+    // Runs the real initializer without a DSN, so the client never sets up
+    // integrations or sends events.
+    describe('Data collection', function () {
+        let client;
+
+        beforeEach(function () {
+            SentryConsent.initClient.and.callThrough();
+            SentryConsent.initClient();
+            client = getClient();
+        });
+
+        afterEach(function () {
+            getCurrentScope().setClient(undefined);
+        });
+
+        it('should not let Sentry infer IP addresses', function () {
+            expect(client.getDataCollectionOptions().userInfo).toBeFalse();
+            expect(client.getOptions()._metadata.sdk.settings.infer_ip).toEqual(
+                'never'
+            );
+        });
+
+        it('should not collect cookies, bodies or stack frame variables', function () {
+            const options = client.getDataCollectionOptions();
+            expect(options.cookies).toBeFalse();
+            expect(options.httpBodies).toEqual([]);
+            expect(options.stackFrameVariables).toBeFalse();
+        });
+
+        it('should filter PII from headers and query strings', function () {
+            const deny = ['forwarded', '-ip', 'remote-', 'via', '-user'];
+            const options = client.getDataCollectionOptions();
+            expect(options.httpHeaders.request).toEqual({ deny });
+            expect(options.httpHeaders.response).toEqual({ deny });
+            expect(options.urlQueryParams).toEqual({ deny });
         });
     });
 });
