@@ -24,7 +24,8 @@
 
 {% set fundraising_banner_langs = ['en-US', 'en-GB', 'en-CA', 'es-AR', 'es-CL', 'es-ES', 'es-MX', 'de', 'fr', 'nl', 'pt-BR'] %}
 {% set show_final_stretch = switch('fundraising-banner-2026eoy-final-stretch') %}
-{% set show_fundraising_banner = (show_final_stretch or switch('fundraising-banner-2026eoy-giving-tuesday')) and LANG in fundraising_banner_langs %}
+{% set show_general = switch('fundraising-banner-2026eoy-general') %}
+{% set show_fundraising_banner = (show_final_stretch or show_general or switch('fundraising-banner-2026eoy-giving-tuesday')) and LANG in fundraising_banner_langs %}
 {% set show_state_of_mozilla_2025 = switch('state-of-mozilla-2025') %}
 
 {% block page_css %}

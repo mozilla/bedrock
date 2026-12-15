@@ -14,14 +14,16 @@ from bedrock.mozorg.tests import factories
 pytestmark = [pytest.mark.django_db]
 
 GIVING_TUESDAY_SWITCH = "FUNDRAISING_BANNER_2026EOY_GIVING_TUESDAY"
+GENERAL_SWITCH = "FUNDRAISING_BANNER_2026EOY_GENERAL"
 FINAL_STRETCH_SWITCH = "FUNDRAISING_BANNER_2026EOY_FINAL_STRETCH"
 PENCIL_SWITCH = "SHOW_PENCIL_BANNER"
 
 
-def render_homepage(site, rf, giving_tuesday=False, final_stretch=False, pencil=False, language="en-US"):
+def render_homepage(site, rf, giving_tuesday=False, general=False, final_stretch=False, pencil=False, language="en-US"):
     page = factories.HomePageFactory(parent=site.root_page)
     with (
         override_switch(GIVING_TUESDAY_SWITCH, active=giving_tuesday),
+        override_switch(GENERAL_SWITCH, active=general),
         override_switch(FINAL_STRETCH_SWITCH, active=final_stretch),
         override_switch(PENCIL_SWITCH, active=pencil),
         translation.override(language),
@@ -49,10 +51,25 @@ def test_final_stretch_banner(minimal_site, rf):  # noqa: F811
     assert banner.select_one(".c-banner-button")["href"] == "https://www.mozillafoundation.org/?form=26-eoy-org-fs"
 
 
-def test_final_stretch_wins_when_both_large_switches_are_on(minimal_site, rf):  # noqa: F811
-    soup = render_homepage(minimal_site, rf, giving_tuesday=True, final_stretch=True)
+def test_general_banner_shows_and_hides_pencil(minimal_site, rf):  # noqa: F811
+    soup = render_homepage(minimal_site, rf, general=True, pencil=True)
 
-    assert soup.select_one(".c-banner-button")["href"] == "https://www.mozillafoundation.org/?form=26-eoy-org-fs"
+    assert soup.select_one(".c-banner-button")["href"] == "https://www.mozillafoundation.org/?form=26-eoy-org-gen"
+    assert soup.select_one(".m24-pencil-banner") is None
+
+
+@pytest.mark.parametrize(
+    "switches, form",
+    [
+        ({"giving_tuesday": True, "final_stretch": True}, "26-eoy-org-fs"),
+        ({"general": True, "final_stretch": True}, "26-eoy-org-fs"),
+        ({"giving_tuesday": True, "general": True}, "26-eoy-org-gen"),
+    ],
+)
+def test_later_phase_wins_when_large_switches_overlap(minimal_site, rf, switches, form):  # noqa: F811
+    soup = render_homepage(minimal_site, rf, **switches)
+
+    assert soup.select_one(".c-banner-button")["href"] == f"https://www.mozillafoundation.org/?form={form}"
 
 
 def test_pencil_banner_shows_on_cms_homepage(minimal_site, rf):  # noqa: F811
