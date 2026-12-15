@@ -90,7 +90,7 @@ repos:
         language: node
         types: [text]
         additional_dependencies:
-        - prettier@3.9.10
+        - prettier@3.10.2
   - repo: https://github.com/awebdeveloper/pre-commit-stylelint
     rev: 0.0.2
     hooks:
@@ -99,13 +99,13 @@ repos:
           - "stylelint@16.26.1"
           - "stylelint-config-standard-scss@13.1.0"
           - "postcss-scss@4.0.9"
-          - "postcss@8.4.38"
+          - "postcss@8.5.25"
   - repo: https://github.com/eslint/eslint
-    rev: v10.13.0
+    rev: v10.16.0
     hooks:
       - id: eslint
         additional_dependencies:
-          - "eslint-config-prettier@10.1.8"
+          - "eslint-config-prettier@10.2.0"
   #       Additional excludes in /.eslintignore file
   - repo: https://github.com/mozmeao/pre-commit-hooks-django
     rev: v0.4.1a  # this is OUR micro-bumped release of the fork
@@ -127,7 +127,7 @@ repos:
     -   id: django-upgrade
         args: [--target-version, "5.2"]
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.31.1
+    rev: v1.33.1
     hooks:
     -   id: zizmor
         args: [--pedantic]

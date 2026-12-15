@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -75,6 +75,6 @@ jobs:
     permissions:
       contents: write # Upload the SBOM as a release asset and submit it to the dependency graph
       actions: read # Let the reusable workflow upload the SBOM as a workflow artifact
-    uses: mozilla/ssdlc-actions/.github/workflows/ssdlc-sbom.yml@5e1ea380f75b02891de776dcc00e74ad7cfeca9c # v1.3
+    uses: mozilla/ssdlc-actions/.github/workflows/ssdlc-sbom.yml@6b054c77d84f18fe235251d4cbf00342eb215af0 # v1.7
     with:
       sbom_name: ${{ needs.create-release.outputs.tag_name }}

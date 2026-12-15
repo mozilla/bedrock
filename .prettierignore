@@ -12,8 +12,8 @@ venv
 tests/unit/dist
 
 # Ignore external JS libraries
-media/js/libs/**/
-media/js/ie/libs/**/
+media/js/libs/
+media/js/ie/libs/
 
 # Ignore file types:
 # https://github.com/prettier/prettier/issues/6356 blocks formating scss/css.
