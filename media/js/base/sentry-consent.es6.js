@@ -38,6 +38,28 @@ const options = {
     ]
 };
 
+// Sentry's PII deny list, matching its sendDefaultPii: false behaviour.
+const PII_DENY = ['forwarded', '-ip', 'remote-', 'via', '-user'];
+
+// Any field left out falls back to Sentry's permissive default, so list them all,
+// including ones that only apply to newer SDK versions.
+const dataCollection = {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: {
+        request: { deny: PII_DENY },
+        response: { deny: PII_DENY }
+    },
+    httpBodies: [],
+    urlQueryParams: { deny: PII_DENY },
+    graphQL: { document: false, variables: false },
+    genAI: { inputs: false, outputs: false },
+    mcp: { inputs: false, outputs: false },
+    databaseQueryData: false,
+    queues: false,
+    stackFrameVariables: false
+};
+
 const SentryConsent = {
     /**
      * Enable tree shaking of unused Sentry JS integrations.
@@ -54,6 +76,7 @@ const SentryConsent = {
             sampleRate: 0.1,
             transport: makeFetchTransport,
             stackParser: defaultStackParser,
+            dataCollection,
             integrations: [
                 browserApiErrorsIntegration(),
                 dedupeIntegration(),
@@ -78,7 +101,7 @@ const SentryConsent = {
             SentryConsent.initClient();
             window.removeEventListener(
                 'mozConsentStatus',
-                SentryConsent.handleEvent,
+                SentryConsent.handleConsent,
                 false
             );
         }
