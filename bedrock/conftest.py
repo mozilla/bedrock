@@ -6,11 +6,18 @@
 # parallel, because each worker runs the tests in a different order from the serial run and so
 # inherits different leftover state from its predecessor.
 
+import shutil
+from unittest.mock import patch
+
+from django.conf import settings
 from django.core.cache import cache
 from django.urls import clear_url_caches
 from django.utils import translation
 
 import pytest
+
+from bedrock.cms.models import BedrockImage
+from bedrock.mozorg.fixtures.base_fixtures import PLACEHOLDER_IMAGE_TITLE
 
 
 @pytest.fixture(autouse=True)
@@ -46,3 +53,26 @@ def reset_active_language():
     the URL resolver, and page.localized resolves against the active language."""
     yield
     translation.deactivate()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def remove_test_media_root():
+    """Delete the temporary MEDIA_ROOT the test settings create, once the run finishes."""
+    yield
+    shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def skip_placeholder_rendition_pregeneration():
+    """Save the shared placeholder image without pre-generating its renditions.
+
+    BedrockImage.save() builds about 90 renditions per image, which is most of the cost of every
+    test that uses the placeholder. Rendering the image still creates the renditions it needs."""
+    pre_generate = BedrockImage._pre_generate_expected_renditions
+
+    def pre_generate_unless_placeholder(image):
+        if image.title != PLACEHOLDER_IMAGE_TITLE:
+            pre_generate(image)
+
+    with patch.object(BedrockImage, "_pre_generate_expected_renditions", pre_generate_unless_placeholder):
+        yield
