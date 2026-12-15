@@ -559,7 +559,9 @@ def test_freeform_page_offers_home_and_about_blocks_minus_retired_careers_block_
     def block_names(model):
         return set(model._meta.get_field("content").stream_block.child_blocks)
 
-    expected = (block_names(models.HomePage) | block_names(models.AboutUsPage)) - {"showcase_gallery_block"} | {"intro_block", "pullquote_block"}
+    # products_block is homepage-only: it renders fixed homepage content.
+    excluded = {"showcase_gallery_block", "products_block"}
+    expected = (block_names(models.HomePage) | block_names(models.AboutUsPage)) - excluded | {"intro_block", "pullquote_block"}
     assert block_names(models.FreeformPage) == expected
 
 

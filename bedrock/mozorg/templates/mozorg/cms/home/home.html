@@ -53,9 +53,8 @@
 {% block content %}
 <main>
   {% include 'mozorg/home/includes/m24/hero.html'%}
-  {% include 'mozorg/home/includes/m24/products.html'%}
 
-  {# CMS managed content blocks #}
+  {# CMS managed content blocks, including the products section (products_block) #}
   {% for block in page.content %}
     {% include_block block %}
   {% endfor %}

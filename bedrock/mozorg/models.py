@@ -29,6 +29,7 @@ from bedrock.mozorg.blocks.common import (
     GalleryBlock,
     ImageCaptionBlock,
     IntroBlock,
+    ProductsBlock,
     ProseBlock,
     PullquoteBlock,
     ShowcaseBlock,
@@ -595,6 +596,7 @@ class HomePage(AbstractBedrockCMSPage):
 
     content = StreamField(
         [
+            ("products_block", ProductsBlock()),
             ("springboard_block", SpringboardBlock()),
             ("donate_block", DonateBlock()),
             ("gallery_block", GalleryBlock()),

@@ -77,6 +77,21 @@ class TransitionBlock(blocks.StructBlock):
         description = "This is a decorative element with two configurable colors."
 
 
+class ProductsBlock(blocks.StaticBlock):
+    """The homepage products launchpad section.
+
+    Has no editable fields: copy, links and per-locale visibility of each product come
+    from the template and Fluent strings. Exposed as a block so editors can position it
+    relative to other content blocks (e.g. place a showcase above it).
+    """
+
+    class Meta:
+        template = "mozorg/cms/blocks/products_block.html"
+        icon = "list-ul"
+        label = "Products Section"
+        admin_text = "Displays the list of Mozilla products. Content is managed in code and translated via Fluent; there is nothing to configure."
+
+
 class SpringboardItemBlock(blocks.StructBlock):
     """Block for a single media springboard row."""
 
