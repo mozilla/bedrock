@@ -10,6 +10,8 @@ This module tests that Wagtail blocks render correctly by:
 3. Asserting that rendered output matches expected structure and content
 """
 
+from django.conf import settings
+
 import pytest
 import wagtail_factories
 from bs4 import BeautifulSoup
@@ -17,15 +19,17 @@ from wagtail.blocks import StructBlockValidationError
 
 from bedrock.cms.tests.conftest import minimal_site  # noqa: F401
 from bedrock.mozorg.blocks import common
-from bedrock.mozorg.fixtures.base_fixtures import get_placeholder_image
+from bedrock.mozorg.fixtures.base_fixtures import get_placeholder_image, get_test_index_page
 from bedrock.mozorg.fixtures.donate_fixtures import get_donate_test_page, get_donate_variants
 from bedrock.mozorg.fixtures.image_caption_fixtures import get_image_caption_test_page, get_image_caption_variants
 from bedrock.mozorg.fixtures.intro_fixtures import get_intro_test_pages, get_intro_variants
+from bedrock.mozorg.fixtures.products_fixtures import get_products_test_page, get_products_variants
 from bedrock.mozorg.fixtures.prose_fixtures import get_prose_test_page, get_prose_variants
 from bedrock.mozorg.fixtures.pullquote_fixtures import get_pullquote_test_page, get_pullquote_variants
 from bedrock.mozorg.fixtures.showcase_fixtures import get_showcase_test_page, get_showcase_variants
 from bedrock.mozorg.fixtures.showcase_gallery_fixtures import get_showcase_gallery_test_page, get_showcase_gallery_variants
 from bedrock.mozorg.fixtures.springboard_fixtures import get_springboard_test_page, get_springboard_variants
+from bedrock.mozorg.models import HomePage
 from bedrock.mozorg.tests.factories import (
     DonateBlockFactory,
     GalleryTileBlockFactory,
@@ -1284,3 +1288,163 @@ def test_pullquote_block_content(minimal_site, rf, serving_method):  # noqa: F81
 
         if not value["author"] and not value["citation"]:
             assert pullquote.find("figcaption") is None
+
+
+# ProductsBlock
+
+
+PRODUCTS_UTM_PARAMS = "?utm_source=www.mozilla.org&utm_medium=referral&utm_campaign=home"
+
+
+def get_expected_products() -> list[dict]:
+    """Products expected in the launchpad for en-US, in display order."""
+    return [
+        {
+            "theme": "m24-t-product-firefox",
+            "cta_text": "Firefox",
+            "title": "Firefox",
+            "href": f"https://www.firefox.com/{PRODUCTS_UTM_PARAMS}",
+            "info": "Get the gold standard for browsing with speed, privacy and control.",
+        },
+        {
+            "theme": "m24-t-product-thunderbird",
+            "cta_text": "Thunderbird",
+            "title": "Thunderbird",
+            "href": f"https://www.thunderbird.net/{PRODUCTS_UTM_PARAMS}",
+            "info": "Go chaos-free with one app for all your emails, calendars and contacts.",
+        },
+        {
+            "theme": "m24-t-product-firefox-enterprise",
+            "cta_text": "Firefox Enterprise",
+            "title": "Firefox Enterprise",
+            "href": f"{settings.FXC_BASE_URL}/enterprise/{PRODUCTS_UTM_PARAMS}",
+            "info": "Protect and govern your organization’s data flows directly in the browser.",
+        },
+        {
+            "theme": "m24-t-product-vpn",
+            "cta_text": "VPN",
+            "title": "Mozilla VPN",
+            "href": "/en-US/products/vpn/",
+            "info": "Keep your location and online adventures private — stream like a local, anywhere.",
+        },
+        {
+            "theme": "m24-t-product-monitor",
+            "cta_text": "Monitor",
+            "title": "Mozilla Monitor",
+            "href": "/en-US/products/monitor/",
+            "info": "Get a heads-up if your personal info is at risk and lock it down like a pro.",
+        },
+        {
+            "theme": "m24-t-product-relay",
+            "cta_text": "Relay",
+            "title": "Firefox Relay",
+            "href": f"https://relay.firefox.com/{PRODUCTS_UTM_PARAMS}",
+            "info": "Mask your email and phone number so you only get the messages you want.",
+        },
+        {
+            "theme": "m24-t-product-0din",
+            "cta_text": "0DIN",
+            "title": "0DIN",
+            "href": f"https://0din.ai/{PRODUCTS_UTM_PARAMS}",
+            "info": "Secure your AI by finding and fixing GenAI vulnerabilities before attackers do.",
+        },
+        {
+            "theme": "m24-t-product-tabstack",
+            "cta_text": "Tabstack",
+            "title": "Tabstack",
+            "href": f"https://tabstack.ai/{PRODUCTS_UTM_PARAMS}",
+            "info": "Reliably automate web tasks with a simple developer-focused API.",
+        },
+    ]
+
+
+def serve_products_test_page(minimal_site, rf, serving_method):  # noqa: F811
+    test_page = get_products_test_page()
+    request = rf.get(test_page.relative_url(minimal_site))
+    response = getattr(test_page, serving_method)(request)
+    assert response.status_code == 200
+    return BeautifulSoup(response.content, "html.parser")
+
+
+@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
+def test_products_block_renders(minimal_site, rf, serving_method):  # noqa: F811
+    """ProductsBlock renders the products section once, with its intro heading and copy."""
+    soup = serve_products_test_page(minimal_site, rf, serving_method)
+
+    products = soup.find_all("div", class_="m24-c-products")
+    assert len(products) == len(get_products_variants())
+
+    section = products[0].find("section", class_="m24-c-content")
+    assert section is not None
+
+    intro = section.find("header", class_="m24-c-intro")
+    heading = intro.find("h2", class_="m24-c-intro-title")
+    assert heading is not None, "Products heading should be an h2"
+    assert heading.get_text(strip=True) == "Love the internet again"
+    assert intro.find("p").get_text(strip=True) == (
+        "Break free from big tech — our products put you in control of a safer, more private internet experience."
+    )
+
+
+@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
+def test_products_block_launchpad_links(minimal_site, rf, serving_method):  # noqa: F811
+    """Every product link has the expected theme, copy, href and analytics attributes."""
+    soup = serve_products_test_page(minimal_site, rf, serving_method)
+
+    launchpad = soup.find("ul", class_="m24-c-launchpad")
+    items = launchpad.find_all("li", class_="m24-c-launchpad-item")
+    expected_products = get_expected_products()
+    assert len(items) == len(expected_products)
+
+    for item, expected in zip(items, expected_products):
+        link = item.find("a", class_="m24-c-launchpad-link")
+        assert expected["theme"] in link["class"]
+        assert link["href"] == expected["href"]
+        assert link["data-cta-text"] == expected["cta_text"]
+        assert link["data-cta-position"] == "product-list"
+        title = link.find("strong", class_="m24-c-launchpad-title")
+        assert title.get_text(strip=True) == f"{expected['title']}:"
+        assert link.find("span", class_="m24-c-launchpad-info").get_text(strip=True) == expected["info"]
+
+
+@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
+def test_products_block_explore_cta(minimal_site, rf, serving_method):  # noqa: F811
+    """The section ends with an 'Explore our products' CTA to the products landing page."""
+    soup = serve_products_test_page(minimal_site, rf, serving_method)
+
+    cta = soup.find("div", class_="m24-c-products").find("p", class_="m24-c-section-cta").find("a", class_="m24-c-cta")
+    assert cta["href"] == "/en-US/products/"
+    assert cta["data-cta-text"] == "Explore our products"
+    assert cta.get_text(strip=True) == "Explore our products"
+
+
+@pytest.mark.parametrize("serving_method", ("serve", "serve_preview"))
+def test_products_block_position_follows_stream_order(minimal_site, rf, serving_method):  # noqa: F811
+    """Content blocks placed before ProductsBlock render between the hero and products."""
+    soup = serve_products_test_page(minimal_site, rf, serving_method)
+
+    main_children = soup.find("main").find_all(recursive=False)
+    hero_index = next(i for i, el in enumerate(main_children) if el.find(class_="m24-c-flag"))
+    showcase_index = next(i for i, el in enumerate(main_children) if el.find(class_="m24-c-showcase"))
+    products_index = next(i for i, el in enumerate(main_children) if "m24-c-products" in el.get("class", []))
+
+    assert hero_index < showcase_index < products_index
+
+
+def test_homepage_without_products_block_has_no_products(minimal_site, rf):  # noqa: F811
+    """The products section is no longer hard-coded in the HomePage template."""
+    index_page = get_test_index_page()
+    page = HomePage(
+        title="No Products Test Page",
+        slug="no-products-block-test",
+        content=[get_showcase_variants(get_placeholder_image().id)[0]],
+    )
+    index_page.add_child(instance=page)
+    page.save_revision().publish()
+
+    response = page.serve(rf.get(page.relative_url(minimal_site)))
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    assert soup.find(class_="m24-c-flag") is not None
+    assert soup.find(class_="m24-c-showcase") is not None
+    assert soup.find(class_="m24-c-products") is None
