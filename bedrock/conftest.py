@@ -7,6 +7,8 @@
 # inherits different leftover state from its predecessor.
 
 import shutil
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from django.conf import settings
@@ -57,9 +59,14 @@ def reset_active_language():
 
 @pytest.fixture(scope="session", autouse=True)
 def remove_test_media_root():
-    """Delete the temporary MEDIA_ROOT the test settings create, once the run finishes."""
+    """Delete the temporary MEDIA_ROOT the test settings create, once the run finishes.
+
+    Only a folder the test settings named is removed, so a settings module that points
+    MEDIA_ROOT at real media can't lose it."""
     yield
-    shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
+    media_root = Path(settings.MEDIA_ROOT)
+    if media_root.parent == Path(tempfile.gettempdir()) and media_root.name.startswith("bedrock-test-media-"):
+        shutil.rmtree(media_root, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

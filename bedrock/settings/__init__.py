@@ -158,6 +158,11 @@ if (len(sys.argv) > 1 and sys.argv[1] == "test") or "pytest" in sys.modules:
     # never remove what they save. Set here, before bedrock.urls reads it for the media route.
     # Named per process so parallel workers stay apart and tests that reload settings reuse it.
     MEDIA_ROOT = os.path.join(tempfile.gettempdir(), f"bedrock-test-media-{os.getpid()}")
+    # Tests must never upload to the GCS bucket a developer's .env may configure.
+    STORAGES["default"]["BACKEND"] = "django.core.files.storage.FileSystemStorage"
+    MEDIA_URL = "/custom-media/"
+    if "custom-media" not in SUPPORTED_NONLOCALES:
+        SUPPORTED_NONLOCALES.append("custom-media")
 
 
 # 3. DJANGO-CSP SETTINGS
