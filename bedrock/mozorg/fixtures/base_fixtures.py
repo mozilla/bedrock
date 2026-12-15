@@ -11,6 +11,8 @@ from wagtail.models import Site
 
 from bedrock.cms.models import BedrockImage, StructuralPage
 
+PLACEHOLDER_IMAGE_TITLE = "Placeholder Image for Testing"
+
 
 def get_placeholder_image(width=1400, height=700, color=(117, 79, 224)):
     """Create a placeholder image for testing.
@@ -29,7 +31,7 @@ def get_placeholder_image(width=1400, height=700, color=(117, 79, 224)):
     image_buffer.seek(0)
 
     bedrock_image, _ = BedrockImage.objects.get_or_create(
-        title="Placeholder Image for Testing",
+        title=PLACEHOLDER_IMAGE_TITLE,
         defaults={
             "file": ContentFile(image_buffer.read(), "placeholder_image.png"),
         },
