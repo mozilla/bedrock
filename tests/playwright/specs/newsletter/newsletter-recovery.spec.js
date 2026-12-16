@@ -11,56 +11,47 @@ const openPage = require('../../scripts/open-page');
 const url = '/en-US/newsletter/';
 const slugs = ['opt-out-confirmation', 'recovery'];
 
-test.describe(
-    `${url} page`,
-    {
-        tag: '@newsletter'
-    },
-    () => {
-        for (const slug of slugs) {
-            test.beforeEach(async ({ page, browserName }) => {
-                await openPage(url + `${slug}/`, page, browserName);
-            });
+for (const slug of slugs) {
+    const path = `${url}${slug}/`;
+    test.describe(`${path} page`, { tag: '@newsletter' }, () => {
+        test.beforeEach(async ({ page, browserName }) => {
+            await openPage(path, page, browserName);
+        });
 
-            test(`Recovery submit success /${slug}/`, async ({ page }) => {
-                const emailField = page.getByTestId('newsletter-email-input');
-                const submitButton = page.getByTestId(
-                    'newsletter-recovery-submit'
-                );
-                const thanksMessage = page.getByTestId(
-                    'newsletter-recovery-thanks'
-                );
+        test('Recovery submit success', async ({ page }) => {
+            const emailField = page.getByTestId('newsletter-email-input');
+            const submitButton = page.getByTestId('newsletter-recovery-submit');
+            const thanksMessage = page.getByTestId(
+                'newsletter-recovery-thanks'
+            );
 
-                // expand form before running test
-                await submitButton.click();
+            // expand form before running test
+            await submitButton.click();
 
-                await expect(thanksMessage).not.toBeVisible();
-                await emailField.fill('success@example.com');
-                await submitButton.click();
-                await expect(thanksMessage).toBeVisible();
-            });
+            await expect(thanksMessage).not.toBeVisible();
+            await emailField.fill('success@example.com');
+            await submitButton.click();
+            await expect(thanksMessage).toBeVisible();
+        });
 
-            test(`Recovery submit failure /${slug}/`, async ({ page }) => {
-                const emailField = page.getByTestId('newsletter-email-input');
-                const submitButton = page.getByTestId(
-                    'newsletter-recovery-submit'
-                );
-                const thanksMessage = page.getByTestId(
-                    'newsletter-recovery-thanks'
-                );
-                const errorMessage = page.getByTestId(
-                    'newsletter-recovery-error-message'
-                );
+        test('Recovery submit failure', async ({ page }) => {
+            const emailField = page.getByTestId('newsletter-email-input');
+            const submitButton = page.getByTestId('newsletter-recovery-submit');
+            const thanksMessage = page.getByTestId(
+                'newsletter-recovery-thanks'
+            );
+            const errorMessage = page.getByTestId(
+                'newsletter-recovery-error-message'
+            );
 
-                // expand form before running test
-                await submitButton.click();
+            // expand form before running test
+            await submitButton.click();
 
-                await expect(errorMessage).not.toBeVisible();
-                await emailField.fill('failure@example.com');
-                await submitButton.click();
-                await expect(errorMessage).toBeVisible();
-                await expect(thanksMessage).not.toBeVisible();
-            });
-        }
-    }
-);
+            await expect(errorMessage).not.toBeVisible();
+            await emailField.fill('failure@example.com');
+            await submitButton.click();
+            await expect(errorMessage).toBeVisible();
+            await expect(thanksMessage).not.toBeVisible();
+        });
+    });
+}

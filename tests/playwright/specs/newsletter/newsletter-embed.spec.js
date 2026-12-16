@@ -19,74 +19,55 @@ const slugs = [
     'newsletter/security-and-privacy'
 ];
 
-test.describe(
-    `${url} page`,
-    {
-        tag: '@newsletter'
-    },
-    () => {
-        for (const slug of slugs) {
-            test.beforeEach(async ({ page, browserName }) => {
-                await openPage(url + `${slug}/`, page, browserName);
-            });
+for (const slug of slugs) {
+    const path = `${url}${slug}/`;
+    test.describe(`${path} page`, { tag: '@newsletter' }, () => {
+        test.beforeEach(async ({ page, browserName }) => {
+            await openPage(path, page, browserName);
+        });
 
-            test(`Newsletter submit success /${slug}/`, async ({ page }) => {
-                const form = page.getByTestId('newsletter-form');
-                const emailField = page.getByTestId('newsletter-email-input');
-                const countryField = page.getByTestId(
-                    'newsletter-country-select'
-                );
-                const privacyCheckbox = page.getByTestId(
-                    'newsletter-privacy-checkbox'
-                );
-                const submitButton = page.getByTestId(
-                    'newsletter-submit-button'
-                );
-                const thanksMessage = page.getByTestId(
-                    'newsletter-thanks-message'
-                );
+        test('Newsletter submit success', async ({ page }) => {
+            const form = page.getByTestId('newsletter-form');
+            const emailField = page.getByTestId('newsletter-email-input');
+            const countryField = page.getByTestId('newsletter-country-select');
+            const privacyCheckbox = page.getByTestId(
+                'newsletter-privacy-checkbox'
+            );
+            const submitButton = page.getByTestId('newsletter-submit-button');
+            const thanksMessage = page.getByTestId('newsletter-thanks-message');
 
-                // expand form before running test
-                await submitButton.click();
+            // expand form before running test
+            await submitButton.click();
 
-                await expect(thanksMessage).not.toBeVisible();
-                await emailField.fill('success@example.com');
-                await countryField.selectOption('us');
-                await privacyCheckbox.click();
-                await submitButton.click();
-                await expect(form).not.toBeVisible();
-                await expect(thanksMessage).toBeVisible();
-            });
+            await expect(thanksMessage).not.toBeVisible();
+            await emailField.fill('success@example.com');
+            await countryField.selectOption('us');
+            await privacyCheckbox.click();
+            await submitButton.click();
+            await expect(form).not.toBeVisible();
+            await expect(thanksMessage).toBeVisible();
+        });
 
-            test(`Newsletter submit failure /${slug}/`, async ({ page }) => {
-                const emailField = page.getByTestId('newsletter-email-input');
-                const countryField = page.getByTestId(
-                    'newsletter-country-select'
-                );
-                const privacyCheckbox = page.getByTestId(
-                    'newsletter-privacy-checkbox'
-                );
-                const submitButton = page.getByTestId(
-                    'newsletter-submit-button'
-                );
-                const thanksMessage = page.getByTestId(
-                    'newsletter-thanks-message'
-                );
-                const errorMessage = page.getByTestId(
-                    'newsletter-error-message'
-                );
+        test('Newsletter submit failure', async ({ page }) => {
+            const emailField = page.getByTestId('newsletter-email-input');
+            const countryField = page.getByTestId('newsletter-country-select');
+            const privacyCheckbox = page.getByTestId(
+                'newsletter-privacy-checkbox'
+            );
+            const submitButton = page.getByTestId('newsletter-submit-button');
+            const thanksMessage = page.getByTestId('newsletter-thanks-message');
+            const errorMessage = page.getByTestId('newsletter-error-message');
 
-                // expand form before running test
-                await page.getByTestId('newsletter-submit-button').click();
+            // expand form before running test
+            await page.getByTestId('newsletter-submit-button').click();
 
-                await expect(errorMessage).not.toBeVisible();
-                await emailField.fill('failure@example.com');
-                await countryField.selectOption('us');
-                await privacyCheckbox.click();
-                await submitButton.click();
-                await expect(errorMessage).toBeVisible();
-                await expect(thanksMessage).not.toBeVisible();
-            });
-        }
-    }
-);
+            await expect(errorMessage).not.toBeVisible();
+            await emailField.fill('failure@example.com');
+            await countryField.selectOption('us');
+            await privacyCheckbox.click();
+            await submitButton.click();
+            await expect(errorMessage).toBeVisible();
+            await expect(thanksMessage).not.toBeVisible();
+        });
+    });
+}
