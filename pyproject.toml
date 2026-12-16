@@ -72,7 +72,7 @@ dev = [
     "markdown-it-py>=4.2.0",
     "py==1.11.0",
     "pyquery==2.1.0",
-    "pytest==9.1.1",  # Included because we use it directly
+    "pytest==9.2.0",  # Included because we use it directly
     "pytest-base-url==2.1.0",  # Provides the --base-url option and base_url fixture used by our HTTP integration tests
     "pytest-cov==7.1.0",
     "pytest-datadir==1.9.0",
@@ -90,7 +90,7 @@ dev = [
     "compare-locales==9.0.5",
 ]
 docs = [
-    "mkdocs-material==9.8.0",
+    "mkdocs-material==9.8.2",
 ]
 
 [tool.uv]
