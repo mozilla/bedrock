@@ -29,14 +29,6 @@ PARAM_VALUES_RE = re.compile(r"[\w.-]+", flags=re.ASCII)
 FXC = settings.FXC_BASE_URL + "/{_locale}"  # var is named `_locale`` to avoid clashing with `locale`
 
 
-def firefox_mobile_faq(request, *args, **kwargs):
-    qs = request.META.get("QUERY_STRING", "")
-    if "os=firefox-os" in qs:
-        return "https://support.mozilla.org/products/firefox-os"
-
-    return "https://support.mozilla.org/products/mobile"
-
-
 def firefox_channel(*args, **kwargs):
     return platform_redirector("firefox.channel.desktop", "firefox.channel.android", "firefox.channel.ios")
 
@@ -334,7 +326,7 @@ bedrock_redirectpatterns = (
     ),
     # Bug 868182, 986174
     redirect(r"^(m|(firefox/)?mobile)/features/?$", "firefox.browsers.mobile.index"),
-    redirect(r"^(m|(firefox/)?mobile)/faq/?$", firefox_mobile_faq, query=False),
+    redirect(r"^(m|(firefox/)?mobile)/faq/?$", "https://support.mozilla.org/products/mobile", query=False),
     # bug 884933; Issue 16431
     redirect(r"^(m|(firefox/)?mobile)/platforms/?$", "https://support.mozilla.org/kb/will-firefox-work-my-mobile-device"),
     redirect(r"^m/?$", f"{FXC}/"),
