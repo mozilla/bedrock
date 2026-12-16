@@ -51,48 +51,47 @@ jobs:
           ref: ${{ inputs.branch }}
           message: "Integration tests started"
 
+  # The headless tests are plain HTTP checks (redirects, generated pages, hreflang tags) that only
+  # need pytest and requests, so they run straight from the repo instead of pulling the test image.
   integration-tests:
     name: Functional integration tests
     if: github.repository == 'mozilla/bedrock'
     runs-on: ubuntu-latest
     env:
       BASE_URL: ${{ github.event.inputs.mozorg_service_hostname }}
-      CI_JOB_ID: ${{ github.run_id }}
-      LABEL: test-headless
       MARK_EXPRESSION: headless
-
-    # Note we use if: always() below to keep things going, rather than
-    # continue-on-error, because that approach falsely marks the overall
-    # test suite as green/passed even if it has some failures.
-
+      PYTEST_PROCESSES: 4
     steps:
+      # The redirect maps under tests/ describe the deployed code, so test the SHA that was
+      # deployed rather than whatever the branch tip is by the time this run starts.
       - name: Fetch codebase
-        if: always()
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          ref: ${{ github.event.inputs.git_sha }}
           persist-credentials: false
       - name: Sets specific env vars IF testing against dev/main only
         if: ${{ github.event.inputs.branch == 'main'}}
         run: |
           echo "BOUNCER_URL=https://bouncer-bouncer.stage.mozaws.net/" >> $GITHUB_ENV
-
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          # Keep in sync with the `ghcr.io/astral-sh/uv` image in `Dockerfile`
+          version: 0.13.5
+          python-version: 3.13
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install Python dependencies
+        run: uv sync --locked --no-default-groups --group dev
       - name: Run functional integration tests
-        if: always()
-        run: ./bin/integration_tests/functional_tests.sh
-        env:
-          TEST_IMAGE: mozmeao/bedrock_test:${{ github.event.inputs.git_sha }}
-
-      - name: Cleanup after functional integration tests
-        if: always()
-        run: ./bin/integration_tests/cleanup_after_functional_tests.sh
-
+        run: bin/integration_tests/run_integration_tests.sh
       - name: Store artifacts
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: test-results
-          path: results-${{github.run_id}}
-          if-no-files-found: ignore  # this avoids a false "Warning" if there were no issues
+          path: tests/results
+          if-no-files-found: ignore  # this avoids a false "Warning" if there were no issues
 
   playwright-tests:
     name: Playwright integration tests
