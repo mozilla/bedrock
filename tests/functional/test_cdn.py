@@ -93,19 +93,15 @@ def test_media(url, base_url):
 @pytest.mark.cdn
 @pytest.mark.nondestructive
 def test_query_params(base_url):
-    """Query params should be respected in the cache and bedrock should respond appropriately
-    Based on the `firefox_mobile_faq` function in `bedrock/firefox/redirects.py`.
-    """
-    url = f"{base_url}/mobile/faq/"
-    resp = requests.head(url)
-    assert resp.status_code == 301
-    assert resp.headers["location"] == "https://support.mozilla.org/products/mobile"
-
-    # with query string
-    url = f"{base_url}/mobile/faq/?os=firefox-os"
-    resp = requests.head(url)
-    assert resp.status_code == 301
-    assert resp.headers["location"] == "https://support.mozilla.org/products/firefox-os"
+    """An explicit Android app ID must bypass the cached default redirect."""
+    url = f"{base_url}/en-US/mobile/android-download.html"
+    for params, app_id in (
+        (None, "org.mozilla.firefox"),
+        ({"id": "org.mozilla.firefox_beta"}, "org.mozilla.firefox_beta"),
+    ):
+        resp = requests.head(url, params=params, timeout=5)
+        assert resp.status_code == 301
+        assert resp.headers["location"] == f"https://play.google.com/store/apps/details?id={app_id}"
 
 
 @pytest.mark.cdn
