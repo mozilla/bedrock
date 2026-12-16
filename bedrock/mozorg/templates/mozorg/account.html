@@ -68,7 +68,7 @@
           {% if ftl_has_messages('firefox-accounts-send-a-tab', 'firefox-accounts-save-and-sync') %}
 
           <li>{{ ftl('firefox-accounts-send-a-tab', send='https://blog.mozilla.org/en/products/firefox/firefox-tips/firefox-secret-tips/#send-tabs') }}</li>
-          <li>{{ ftl('firefox-accounts-save-and-sync', password=url('firefox.features.password-manager')) }}</li>
+          <li>{{ ftl('firefox-accounts-save-and-sync', password=settings.FXC_BASE_URL ~ '/' ~ LANG ~ '/features/password-manager/?redirect_source=mozilla-org') }}</li>
 
           {% else %}
           <li>{{ ftl('firefox-accounts-keep-your-passwords') }}</li>
