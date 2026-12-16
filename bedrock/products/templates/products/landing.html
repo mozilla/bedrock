@@ -243,7 +243,7 @@
         ) %}
           <h3 class="mzp-c-picto-heading">{{ ftl('firefox-products-firefox-enterprise') }}</h3>
           <p>{{ ftl('firefox-products-firefox-enterprise-desc-v2', fallback='firefox-products-firefox-enterprise-desc') }}</p>
-          <p><a class="mzp-c-button mzp-t-product mzp-t-secondary" href="{{ url('firefox.enterprise.index') }}" data-cta-text="Firefox Enterprise Learn More" aria-label="{{ ftl('firefox-products-learn-more-about-firefox-enterprise') }}">{{ ftl('firefox-products-manage-your-fleet', fallback='ui-learn-more') }}</a></p>
+          <p><a class="mzp-c-button mzp-t-product mzp-t-secondary" href="{{ settings.FXC_BASE_URL }}/{{ LANG }}/enterprise/?redirect_source=mozilla-org" data-cta-text="Firefox Enterprise Learn More" aria-label="{{ ftl('firefox-products-learn-more-about-firefox-enterprise') }}">{{ ftl('firefox-products-manage-your-fleet', fallback='ui-learn-more') }}</a></p>
         {% endcall %}
         <!-- Otari -->
         {% call picto(
