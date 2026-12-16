@@ -957,6 +957,16 @@ def test_fxc_redirect_view_fallback_preserves_full_path(path, query, expected):
             301,
             "/uk/whatsnew/145/",
         ),
+        (
+            "/sco/firefox/155.0/whatsnew/?query=string.here",
+            301,
+            "/sco/whatsnew/155/?query=string.here",
+        ),
+        (
+            "/kab/firefox/155.0.1/whatsnew/",
+            301,
+            "/kab/whatsnew/155/",
+        ),
         # Routes NOT matching the redirect
         # Nightly, Beta/Developer and ESR should not redirect
         ("/en-US/firefox/145.0a/whatsnew/", 200, None),
