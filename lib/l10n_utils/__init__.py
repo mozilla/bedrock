@@ -257,7 +257,9 @@ def get_best_translation(translations, accept_languages, strict=False):
     compares each accept language in full, and also the root. For example,
     "en-CA" looks for "en-CA" as well as "en", which maps to "en-US".
 
-    If none found, it returns the first language code for the first available translation.
+    If none found, it tries the sibling variants of the accept languages, as grouped in
+    `settings.SIBLING_LOCALES` (e.g. "pt-PT" for a request for "pt-BR"). If there are still
+    none, it returns the first language code for the first available translation.
 
     """
     lang_map = language_url_map_with_fallbacks()
@@ -272,6 +274,16 @@ def get_best_translation(translations, accept_languages, strict=False):
         pre = lang.split("-")[0]
         if pre in valid_lang_map:
             return valid_lang_map[pre]
+
+    # No accept language is translated: try a sibling variant of the one asked for.
+    translated = set(valid_lang_map.values())
+    for lang in filter(None, map(normalize_language, accept_languages)):
+        requested = lang_map.get(lang) or lang_map.get(lang.split("-")[0])
+        for group in settings.SIBLING_LOCALES:
+            if requested in group:
+                for sibling in group:
+                    if sibling != requested and sibling in translated:
+                        return sibling
 
     if strict:
         # We couldn't find a best locale to return so we return `None`.

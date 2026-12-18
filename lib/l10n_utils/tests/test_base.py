@@ -388,6 +388,21 @@ class TestL10nTemplateView(TestCase):
         (["pt-BR", "pt-PT"], ["pt-pt", "pt"], "pt-PT"),
         (["es-ES", "es-MX"], ["es-mx", "es"], "es-MX"),
         (["de", "en-US"], ["de-at", "de"], "de"),
+        # A sibling regional variant of the same language beats en-US when no
+        # requested language is translated, but only for the listed SIBLING_LOCALES.
+        (["pt-PT", "en-US"], ["pt-br", "pt"], "pt-PT"),
+        (["pt-PT", "en-US"], ["pt"], "pt-PT"),
+        (["pt-BR", "en-US"], ["pt-pt"], "pt-BR"),
+        (["es-MX", "en-US"], ["es-es", "es"], "es-MX"),
+        (["es-ES", "en-US"], ["es-ar"], "es-ES"),
+        (["es-AR", "es-CL", "en-US"], ["es-mx"], "es-AR"),
+        # zh-CN and zh-TW use different scripts, so they are not siblings.
+        (["zh-TW", "en-US"], ["zh-cn", "zh"], "en-US"),
+        # A later accept language that is translated still wins over a sibling.
+        (["pt-PT", "en-US"], ["pt-br", "en-us"], "en-US"),
+        (["pt-PT", "de"], ["pt-br", "de"], "de"),
+        # Languages without a sibling are unchanged.
+        (["pt-PT", "en-US"], ["fr"], "en-US"),
     ),
 )
 def test_get_best_translation(translations, accept_languages, expected):
@@ -422,6 +437,9 @@ def test_get_best_translation(translations, accept_languages, expected):
         (["pt-BR", "pt-PT"], ["pt-pt", "pt"], "pt-PT"),
         (["es-ES", "es-MX"], ["es-mx", "es"], "es-MX"),
         (["de", "en-US"], ["de-at", "de"], "de"),
+        # Siblings apply here too, but a language without one still returns `None`.
+        (["pt-PT", "en-US"], ["pt-br", "pt"], "pt-PT"),
+        (["zh-TW", "en-US"], ["zh-cn", "zh"], None),
     ),
 )
 def test_get_best_translation__strict(translations, accept_languages, expected):
