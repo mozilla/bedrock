@@ -381,6 +381,16 @@ FALLBACK_LOCALES = {
     "en-CA": "en-US",
 }
 
+# Groups of regional variants of one language that are close enough for a visitor to read
+# each other's. When none of a visitor's languages is translated, get_best_translation()
+# tries the rest of the group of the language they asked for, in the order listed here,
+# before falling back to en-US. Only group variants that use the same script (zh-CN and
+# zh-TW do not).
+SIBLING_LOCALES = (
+    ("pt-BR", "pt-PT"),
+    ("es-ES", "es-MX", "es-AR", "es-CL"),
+)
+
 
 def lazy_lang_group():
     """Groups languages with a common prefix into a map keyed on said prefix"""
