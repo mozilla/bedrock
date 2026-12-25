@@ -5,8 +5,10 @@
 import json
 import os
 from datetime import datetime
+from importlib import import_module
 from unittest.mock import patch
 
+from django.apps import apps
 from django.conf import settings
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
@@ -298,3 +300,21 @@ class TestCronHealthCheck:
         response = cron_health_check(RequestFactory().post("/healthz-cron/"))
         assert response.status_code == 405
         render_mock.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_release_notes_migration_removes_entry_from_cron_health_check(client):
+    # The same repo can have several rows, as repo_id depends on its path, URL and branch
+    for repo_id, repo_name in enumerate(["Release Notes", "Release Notes", "Legal Docs", "Product Details"]):
+        GitRepoState.objects.create(repo_name=repo_name, repo_id=str(repo_id), latest_ref="abc123", latest_ref_timestamp=1700000000)
+    assert "Release Notes" in client.get("/healthz-cron/").text
+
+    migration = import_module("bedrock.utils.migrations.0005_remove_release_notes_gitrepostate")
+    (operation,) = migration.Migration.operations
+    operation.code(apps, None)
+
+    assert sorted(GitRepoState.objects.values_list("repo_name", flat=True)) == ["Legal Docs", "Product Details"]
+    page = client.get("/healthz-cron/").text
+    assert "Release Notes" not in page
+    assert "Legal Docs" in page
+    assert "Product Details" in page
