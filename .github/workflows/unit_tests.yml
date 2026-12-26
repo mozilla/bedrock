@@ -57,15 +57,80 @@ jobs:
         with:
           name: coverage-results
           path: python_coverage
-      - name: "Upload coverage to Codecov"
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+
+  coverage-report:
+    # Reports this PR's Python coverage against the latest main run. It is informational, so every
+    # step that can fail is allowed to, and the job always passes.
+    name: Coverage report
+    needs: test-python
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read # Find main's latest run and download its coverage
+      pull-requests: write # Post the report as a PR comment
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASE_REF: ${{ github.base_ref }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      MARKER: "<!-- coverage-report -->"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          # A CodeCov token is normally NOT needed for public repos, but this workaround is suggested here:
-          # https://community.codecov.com/t/upload-issues-unable-to-locate-build-via-github-actions-api/3954/18
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: python_coverage/coverage.xml
-          fail_ci_if_error: false # optional (default = false)
-          verbose: true # optional (default = false)
+          fetch-depth: 0 # diff-cover compares against the base branch
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: false
+      - name: "Download this PR's coverage"
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: coverage-results
+          path: pr_cov
+      - name: "Download the latest main coverage"
+        run: |
+          run_id="$(gh run list --workflow unit_tests.yml --branch main --event push \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId')" || true
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name coverage-results --dir base_cov \
+              || echo "::warning::Could not download coverage from main run $run_id"
+          fi
+      - name: "Build the coverage report"
+        run: |
+          # coverage.xml is written in the test container, whose checkout is at /app. Point its
+          # <source> paths at this checkout so diff-cover can match the files in the diff.
+          if [ -f pr_cov/coverage.xml ]; then sed -i "s#<source>/app#<source>$PWD#" pr_cov/coverage.xml; fi
+          {
+            echo "$MARKER"
+            echo "## Python coverage"
+            echo
+            python3 .github/scripts/coverage_summary.py base_cov/coverage.xml pr_cov/coverage.xml
+            echo
+          } > report.md
+          uvx diff-cover==12.0.0 pr_cov/coverage.xml \
+            --compare-branch="origin/$BASE_REF" --ignore-staged --ignore-unstaged \
+            --format markdown:patch.md \
+            || echo "::warning::diff-cover could not work out patch coverage"
+          if [ -f patch.md ]; then cat patch.md >> report.md; fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: "Post or update the PR comment"
+        # Fork PRs get a read-only token, so they only get the job summary above.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          # shellcheck disable=SC2016 # $ENV.MARKER is read by jq, not expanded by the shell
+          comment_id="$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith($ENV.MARKER))) | .id' \
+            | head -n1)"
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F body=@report.md > /dev/null \
+              || echo "::warning::Could not update the coverage comment"
+          else
+            gh pr comment "$PR_NUMBER" --body-file report.md \
+              || echo "::warning::Could not post the coverage comment"
+          fi
+
   build-release-image:
     name: Release image builds
     # The release stage runs run-sync-all.sh and build_staticfiles.sh under prod.env, which the
