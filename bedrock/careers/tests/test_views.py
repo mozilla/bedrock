@@ -106,3 +106,30 @@ class BlogTests(TransactionTestCase):
         self.assertEqual(response.context["featured_post"], featured)
         # Coerse to a list, not a `QuerySet`.
         self.assertEqual(list(response.context["recent_posts"]), [recent_today, recent_older1])
+
+    def test_blog_post_titles_render_html_entities(self):
+        now = timezone.now()
+        BlogPost.objects.create(
+            wp_id=10,
+            date=now,
+            modified=now,
+            title="Words Matter &#8217;23 &amp; Vancouver",
+            tags=["Growth"],
+            **self.blog_data,
+        )
+        BlogPost.objects.create(
+            wp_id=11,
+            date=now,
+            modified=now,
+            title="Building connections at the &#8217;23 All Hands",
+            tags=["Story"],
+            **self.blog_data,
+        )
+
+        response = self.client.get(reverse("careers.home"), follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'alt="Words Matter ’23 &amp; Vancouver"', html=False)
+        self.assertContains(response, '<h2 class="mzp-c-card-title">Words Matter ’23 &amp; Vancouver</h2>', html=False)
+        self.assertContains(response, '<h2 class="mzp-c-card-title">Building connections at the ’23 All Hands</h2>', html=False)
+        self.assertNotContains(response, "&amp;#8217;")
+        self.assertNotContains(response, "&amp;amp;")
