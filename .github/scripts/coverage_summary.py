@@ -2,17 +2,23 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["defusedxml==0.7.1"]
+# ///
+
 """Print a PR's project coverage, and its change from main, as markdown.
 
-Usage: coverage_summary.py BASE_COVERAGE_XML PR_COVERAGE_XML [DESELECTED_COUNT_FILE]
+Usage: pipx run coverage_summary.py BASE_COVERAGE_XML PR_COVERAGE_XML [DESELECTED_COUNT_FILE]
 
 A missing or unreadable file is reported in the output instead of failing, because the
 coverage report must never fail CI.
 """
 
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from defusedxml import ElementTree as ET
 
 
 def get_line_rate_percent(coverage_xml_path: Path) -> float | None:

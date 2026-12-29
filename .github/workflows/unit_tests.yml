@@ -80,9 +80,6 @@ jobs:
         with:
           fetch-depth: 0 # diff-cover compares against the base branch
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with:
-          enable-cache: false
       - name: "Download this PR's coverage"
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
@@ -106,10 +103,11 @@ jobs:
             echo "$MARKER"
             echo "## Python coverage"
             echo
-            python3 .github/scripts/coverage_summary.py base_cov/coverage.xml pr_cov/coverage.xml
+            pipx run .github/scripts/coverage_summary.py base_cov/coverage.xml pr_cov/coverage.xml \
+              || echo "Project coverage could not be worked out."
             echo
           } > report.md
-          uvx diff-cover==12.0.0 pr_cov/coverage.xml \
+          pipx run diff-cover==12.0.0 pr_cov/coverage.xml \
             --compare-branch="origin/$BASE_REF" --ignore-staged --ignore-unstaged \
             --format markdown:patch.md \
             || echo "::warning::diff-cover could not work out patch coverage"
