@@ -147,7 +147,10 @@ jobs:
             --compare-branch="$BASE_SHA" --ignore-staged --ignore-unstaged \
             --format markdown:patch.md \
             || echo "::warning::diff-cover could not work out patch coverage"
-          if [ -f patch.md ]; then cat patch.md >> report.md; fi
+          # diff-cover's headings start at H1. Demote them to sit under this report's H2.
+          if [ -f patch.md ]; then
+            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' patch.md >> report.md
+          fi
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: "Post or update the PR comment"
         # Fork PRs get a read-only token, so they only get the job summary above.
