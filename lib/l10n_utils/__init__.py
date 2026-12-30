@@ -283,6 +283,8 @@ def get_best_translation(translations, accept_languages, strict=False):
 
         # In the rare case the default language isn't in the list,
         # return the first translation in the valid_lang_map.
+        if not valid_lang_map:
+            return None
         return list(valid_lang_map.values())[0]
 
 
