@@ -153,7 +153,8 @@ jobs:
             || echo "::warning::diff-cover could not work out patch coverage"
           # diff-cover's headings start at H1. Demote them to sit under this report's H2.
           if [ -f patch.md ]; then
-            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' patch.md > patch_report.md
+            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' \
+              -e 's/^## Summary$/#### Summary/' patch.md > patch_report.md
           fi
           cp report.md comment.md
           if [ -f patch_report.md ]; then cat patch_report.md >> report.md; fi
