@@ -72,7 +72,8 @@ jobs:
       actions: read # Find main's run for the base commit and download its coverage
       pull-requests: write # Post the report as a PR comment
     env:
-      GH_TOKEN: ${{ github.token }}
+      # GH_TOKEN is set only on the steps that call the GitHub API, so the report-building step
+      # and the PyPI packages it runs never see it.
       GH_REPO: ${{ github.repository }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -92,6 +93,8 @@ jobs:
           name: coverage-results
           path: pr_cov
       - name: "Download main's coverage"
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           base_sha="$(git rev-parse HEAD^1)"
           echo "BASE_SHA=$base_sha" >> "$GITHUB_ENV"
@@ -123,6 +126,7 @@ jobs:
           if [ "$TESTS_RESULT" != "success" ]; then
             echo "The Python tests did not pass on $HEAD_SHA, so there is no coverage to report." >> report.md
             cat report.md >> "$GITHUB_STEP_SUMMARY"
+            cp report.md comment.md
             exit 0
           fi
           # coverage.xml is written in the test container, whose checkout is at /app. Point its
@@ -149,12 +153,26 @@ jobs:
             || echo "::warning::diff-cover could not work out patch coverage"
           # diff-cover's headings start at H1. Demote them to sit under this report's H2.
           if [ -f patch.md ]; then
-            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' patch.md >> report.md
+            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' patch.md > patch_report.md
           fi
+          cp report.md comment.md
+          if [ -f patch_report.md ]; then cat patch_report.md >> report.md; fi
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+          # A PR comment can hold at most 65,536 characters. If the patch report would push it over
+          # (with room to spare, since wc counts bytes), the comment links to the job summary instead.
+          if [ -f patch_report.md ]; then
+            if [ "$(wc -c < report.md)" -le 60000 ]; then
+              cp report.md comment.md
+            else
+              run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+              echo "The patch coverage report is too long for a comment. It is in the [job summary]($run_url)." >> comment.md
+            fi
+          fi
       - name: "Post or update the PR comment"
         # Fork PRs get a read-only token, so they only get the job summary above.
         if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Look up the existing comment on its own, so a failed lookup can't be mistaken for "no
           # comment yet" and post a second one.
@@ -166,10 +184,10 @@ jobs:
           fi
           comment_id="$(echo "$comment_ids" | head -n1)"
           if [ -n "$comment_id" ]; then
-            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F body=@report.md > /dev/null \
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F body=@comment.md > /dev/null \
               || echo "::warning::Could not update the coverage comment"
           else
-            gh pr comment "$PR_NUMBER" --body-file report.md \
+            gh pr comment "$PR_NUMBER" --body-file comment.md \
               || echo "::warning::Could not post the coverage comment"
           fi
 
