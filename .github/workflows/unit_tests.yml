@@ -57,15 +57,141 @@ jobs:
         with:
           name: coverage-results
           path: python_coverage
-      - name: "Upload coverage to Codecov"
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+
+  coverage-report:
+    # Reports this PR's Python coverage against main's coverage at the PR's base commit. It is
+    # informational, so the job may fail without failing CI. It also runs when the tests fail, so
+    # the PR comment never keeps showing an earlier commit's numbers as if they were current.
+    name: Coverage report
+    needs: test-python
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read # Find main's run for the base commit and download its coverage
+      pull-requests: write # Post the report as a PR comment
+    env:
+      # GH_TOKEN is set only on the steps that call the GitHub API, so the report-building step
+      # and the PyPI packages it runs never see it.
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      TESTS_RESULT: ${{ needs.test-python.result }}
+      MARKER: "<!-- coverage-report -->"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          # A CodeCov token is normally NOT needed for public repos, but this workaround is suggested here:
-          # https://community.codecov.com/t/upload-issues-unable-to-locate-build-via-github-actions-api/3954/18
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: python_coverage/coverage.xml
-          fail_ci_if_error: false # optional (default = false)
-          verbose: true # optional (default = false)
+          # The PR's merge commit and its first parent, the base commit on main that diff-cover
+          # compares against. Nothing older is needed.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: "Download this PR's coverage"
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: coverage-results
+          path: pr_cov
+      - name: "Download main's coverage"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base_sha="$(git rev-parse HEAD^1)"
+          echo "BASE_SHA=$base_sha" >> "$GITHUB_ENV"
+          list_main_run() {
+            gh run list --workflow unit_tests.yml --branch main --event push --status success \
+              --limit 1 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"' "$@"
+          }
+          # Prefer main's run for this PR's base commit, so the change shown is this PR's alone.
+          # If that run hasn't finished or didn't pass, fall back to the latest successful one.
+          run="$(list_main_run --commit "$base_sha")" || true
+          if [ -z "$run" ]; then run="$(list_main_run)" || true; fi
+          if [ -z "$run" ]; then
+            echo "::warning::Found no successful main run to compare coverage with"
+            exit 0
+          fi
+          run_id="${run% *}"
+          if gh run download "$run_id" --name coverage-results --dir base_cov; then
+            echo "BASELINE_SHA=${run#* }" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Could not download coverage from main run $run_id"
+          fi
+      - name: "Build the coverage report"
+        run: |
+          {
+            echo "$MARKER"
+            echo "## Python coverage"
+            echo
+          } > report.md
+          if [ "$TESTS_RESULT" != "success" ]; then
+            echo "The Python tests did not pass on $HEAD_SHA, so there is no coverage to report." >> report.md
+            cat report.md >> "$GITHUB_STEP_SUMMARY"
+            cp report.md comment.md
+            exit 0
+          fi
+          # coverage.xml is written in the test container, whose checkout is at /app. Point its
+          # <source> paths at this checkout so diff-cover can match the files in the diff.
+          if [ -f pr_cov/coverage.xml ]; then sed -i "s#<source>/app#<source>$PWD#" pr_cov/coverage.xml; fi
+          {
+            pipx run .github/scripts/coverage_summary.py base_cov/coverage.xml pr_cov/coverage.xml \
+              || echo "Project coverage could not be worked out."
+            echo
+            if [ -z "${BASELINE_SHA:-}" ]; then
+              echo "Coverage for $HEAD_SHA."
+            elif [ "$BASELINE_SHA" = "$BASE_SHA" ]; then
+              echo "Coverage for $HEAD_SHA, compared with main at this PR's base commit, $BASE_SHA."
+            else
+              echo "Coverage for $HEAD_SHA, compared with main at $BASELINE_SHA. This PR's base" \
+                "commit, $BASE_SHA, has no coverage yet, so the change from main can include" \
+                "other merged PRs."
+            fi
+            echo
+          } >> report.md
+          pipx run diff-cover==12.0.0 pr_cov/coverage.xml \
+            --compare-branch="$BASE_SHA" --ignore-staged --ignore-unstaged \
+            --format markdown:patch.md \
+            || echo "::warning::diff-cover could not work out patch coverage"
+          # diff-cover's headings start at H1. Demote them to sit under this report's H2.
+          if [ -f patch.md ]; then
+            sed -e 's/^# Diff Coverage$/### Diff Coverage/' -e 's/^## Diff: /#### Diff: /' \
+              -e 's/^## Summary$/#### Summary/' patch.md > patch_report.md
+          fi
+          cp report.md comment.md
+          if [ -f patch_report.md ]; then cat patch_report.md >> report.md; fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          # A PR comment can hold at most 65,536 characters. If the patch report would push it over
+          # (with room to spare, since wc counts bytes), the comment links to the job summary instead.
+          if [ -f patch_report.md ]; then
+            if [ "$(wc -c < report.md)" -le 60000 ]; then
+              cp report.md comment.md
+            else
+              run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+              echo "The patch coverage report is too long for a comment. It is in the [job summary]($run_url)." >> comment.md
+            fi
+          fi
+      - name: "Post or update the PR comment"
+        # Fork PRs get a read-only token, so they only get the job summary above.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Look up the existing comment on its own, so a failed lookup can't be mistaken for "no
+          # comment yet" and post a second one.
+          # shellcheck disable=SC2016 # $ENV.MARKER is read by jq, not expanded by the shell
+          if ! comment_ids="$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith($ENV.MARKER))) | .id')"; then
+            echo "::warning::Could not look up the coverage comment"
+            exit 0
+          fi
+          comment_id="$(echo "$comment_ids" | head -n1)"
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F body=@comment.md > /dev/null \
+              || echo "::warning::Could not update the coverage comment"
+          else
+            gh pr comment "$PR_NUMBER" --body-file comment.md \
+              || echo "::warning::Could not post the coverage comment"
+          fi
+
   build-release-image:
     name: Release image builds
     # The release stage runs run-sync-all.sh and build_staticfiles.sh under prod.env, which the
