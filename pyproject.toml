@@ -72,7 +72,7 @@ dev = [
     "markdown-it-py>=4.2.0",
     "py==1.11.0",
     "pyquery==2.1.0",
-    "pytest==9.1.1",  # Included because we use it directly
+    "pytest==9.2.0",  # Included because we use it directly
     "pytest-base-url==2.1.0",  # Provides the --base-url option and base_url fixture used by our HTTP integration tests
     "pytest-cov==7.1.0",
     "pytest-datadir==1.9.0",
@@ -80,17 +80,17 @@ dev = [
     "pytest-html==4.2.0",  # Provides the --html option used to generate the integration test report
     "pytest-mock==3.17.0",
     "pytest-rerunfailures==16.7",
-    "pytest-xdist==3.8.0",
+    "pytest-xdist==3.9.0",
     "responses==0.26.3",
     "ruff==0.17.6",
-    "translate-toolkit==3.21.1",
+    "translate-toolkit==3.21.4",
     "wagtail-factories==4.5.0",
     # Related to moz-l10n-lint, used in CI
     "cl-ext.lang==0.1.0",
     "compare-locales==9.0.5",
 ]
 docs = [
-    "mkdocs-material==9.8.0",
+    "mkdocs-material==9.8.3",
 ]
 
 [tool.uv]
