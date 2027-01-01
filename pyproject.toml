@@ -9,7 +9,7 @@ dependencies = [
     "commonware==0.6.0",
     "defusedxml==0.7.1",
     "dirsync==2.2.6",
-    "dj-database-url==3.1.2",
+    "dj-database-url==3.2.0",
     "django-cors-headers==4.9.0",
     "django-crum==0.7.9",
     "django-csp==4.0",
@@ -18,7 +18,7 @@ dependencies = [
     "django-jinja==2.11.0",
     "django-jsonview==2.0.0",
     "django-mozilla-product-details==1.0.3",
-    "django-rq==4.2.0",
+    "django-rq==4.3.0",
     "django-rq-email-backend==2.0.0",
     "django-storages[google]==1.14.6",
     "django-waffle==5.0.0",
@@ -28,24 +28,24 @@ dependencies = [
     "everett==3.5.0",
     "fluent.runtime==0.4.0",
     "fluent.syntax==0.19.0",
-    "google-cloud-storage==3.17.2",  # explicit top-level dep since bin/run-db-upload.py imports it directly
-    "granian==2.8.7",
+    "google-cloud-storage==3.18.2",  # explicit top-level dep since bin/run-db-upload.py imports it directly
+    "granian==2.8.10",
     "honcho==2.0.0",
     "html5lib==1.1",
     "jinja2==3.1.6",  # Pinned as a top-level dep to control its upgrade and avoid breaking changes
     "jq==1.13.0",
-    "justhtml==3.16.0",  # Bumping this needs a lot of manual QA! eg reload legal docs and check the pages
+    "justhtml==3.21.1",  # Bumping this needs a lot of manual QA! eg reload legal docs and check the pages
     "lxml==6.2.1",  # Needed for BeautifulSoup.
     "Markdown==3.11.4",
     "markus[datadog]==5.2.0",
     "mdx_outline @ https://github.com/mozmeao/mdx_outline/archive/refs/tags/markdown-3.4-compatibility.tar.gz",
     "mozilla-django-oidc==5.0.2",
     "Pillow==13.0.0",
-    "psycopg[binary]==3.3.6",
+    "psycopg[binary]==3.3.11",
     "py-svg-hush==0.3.0",
     "PyGithub==2.10.0",
     "PyYAML==6.0.4",
-    "qrcode==8.2",
+    "qrcode==8.3.1",
     "requests==2.34.2",
     "sentry-processor==0.0.1",
     "sentry-sdk==2.73.0",
@@ -59,7 +59,7 @@ dependencies = [
     "Wand==0.7.3",  # For animated GIF support
     "Wagtail==8.1",
     "whitenoise==6.12.0",
-    "wagtail-localize-dashboard==0.6.0",
+    "wagtail-localize-dashboard==0.7.0",
     "wagtail-localize-intentional-blanks==0.3.0",
 ]
 
