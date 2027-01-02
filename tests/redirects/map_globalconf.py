@@ -190,7 +190,7 @@ URLS = flatten(
             },
         ),
         # bug 868182
-        url_test("/firefox/mobile/faq/?os=firefox-os", "https://support.mozilla.org/products/firefox-os"),
+        url_test("/firefox/mobile/faq/?os=firefox-os", "https://support.mozilla.org/products/mobile"),
         # Bug 986174
         url_test("/{m,{firefox/,}mobile}/features/", "/firefox/browsers/mobile/"),
         url_test("/{m,{firefox/,}mobile}/faq/", "https://support.mozilla.org/products/mobile"),
