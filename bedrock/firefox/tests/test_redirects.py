@@ -97,6 +97,16 @@ EXPECTED_REDIRECT_QS = "?redirect_source=mozilla-org"
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("path", ("/en-US/m/faq/", "/fr/mobile/faq/", "/en-US/firefox/mobile/faq/"))
+@pytest.mark.parametrize("query", ("", "?os=firefox-os"))
+def test_legacy_mobile_faq_redirects_to_mobile_support(client, path, query):
+    response = client.head(f"{path}{query}")
+
+    assert response.status_code == 301
+    assert response.headers["Location"] == "https://support.mozilla.org/products/mobile"
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     "path,expected_location,expected_status,follow_redirects",
     [
